@@ -2,7 +2,7 @@
 
 A robotics course project: a robot that folds a shirt using three folding fingers (right, left, bottom). Each finger is moved by a servo through a crank and connecting-rod linkage. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
 
-> Status: the code and wiring were written for simulation in Wokwi. Calibration on real hardware has not been done yet, and the simulation has not been verified end to end.
+> Status: work in progress. The code is written, but the robot has not been built or calibrated yet.
 
 ## Components
 
@@ -38,7 +38,7 @@ servo horn (crank) --- connecting rod --- curved finger --- hinge bracket (table
 - A hole closer to the servo axis gives more force and less travel. A hole farther out gives more travel and less force.
 - Avoid positions where the crank and the rod line up in a straight line (dead center), where the linkage can jam.
 
-## Wiring (simulation)
+## Wiring
 
 | Component | Arduino pin |
 |---|---|
@@ -49,20 +49,11 @@ servo horn (crank) --- connecting rod --- curved finger --- hinge bracket (table
 | HC-SR04 ECHO | 6 |
 | Button (to GND, `INPUT_PULLUP`) | 2 |
 
-On real hardware the servos connect to PCA9685 channels 0, 1 and 2.
+This is the direct-pin mode (`USE_PCA9685 0`), where the servos connect straight to the Arduino pins. In PCA9685 mode (`USE_PCA9685 1`) the servos connect to PCA9685 channels 0, 1 and 2 instead.
 
-## Running in Wokwi
+## Using the PCA9685 driver
 
-1. Create a new Arduino Uno project at [wokwi.com](https://wokwi.com).
-2. Paste the contents of the files in `wokwi/` into the tabs with the same names: `sketch.ino`, `diagram.json`, `libraries.txt`.
-3. Click Start Simulation.
-4. Note: Wokwi shows only the servo horn rotating. It does not simulate the linkage or the fingers.
-5. To start the sequence, set the HC-SR04 `distance` below 15 cm (or press the button).
-6. Follow the states in the Serial Monitor.
-
-## Moving to real hardware
-
-In `wokwi/sketch.ino`:
+In the sketch (`wokwi/sketch.ino`):
 
 ```cpp
 #define USE_PCA9685 1
@@ -91,9 +82,8 @@ The values at the top of the sketch are only a starting point:
 ```
 wokwi/
   sketch.ino      Arduino code (FSM)
-  diagram.json    Wokwi wiring diagram
-  libraries.txt   Libraries for the simulation
+  diagram.json    Wiring diagram
+  libraries.txt   Libraries
 README.md
-BOM.md           Shopping list
 CLAUDE.md         Project rules
 ```
