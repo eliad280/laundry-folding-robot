@@ -1,84 +1,85 @@
-# Laundry Folding Robot – רובוט לקיפול כביסה
+# Laundry Folding Robot
 
-פרויקט לקורס רובוטיקה: רובוט שמקפל חולצה באמצעות שלוש כנפיים (ימין, שמאל, תחתית), שכל אחת מונעת ישירות על ידי סרוו. מחשב **Arduino Uno** מפעיל את הרצף באמצעות מכונת מצבים (FSM), וחיישן אולטרסוניק מזהה שחולצה הונחה.
+A robotics course project: a robot that folds a shirt using three wings (right, left, bottom), each driven directly by a servo. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
 
-> הסטטוס: הקוד והחיווט נכתבו להדמיה ב-Wokwi. כיול על חומרה אמיתית עדיין לא בוצע.
+> Status: the code and wiring were written for simulation in Wokwi. Calibration on real hardware has not been done yet, and the simulation has not been verified end to end.
 
-## רכיבים
+## Components
 
-| רכיב | כמות | תפקיד |
+| Component | Qty | Purpose |
 |---|---|---|
-| Arduino Uno | 1 | בקר |
-| סרוו DS3218 Pro (גרסת 180°) | 3 | כנף ימין, שמאל ותחתית |
-| PCA9685 (בקר סרוו I2C) | 1 | שליטה בסרוואים בחומרה אמיתית |
-| HC-SR04 | 1 | זיהוי חולצה |
-| כפתור | 1 | התחלה ידנית |
-| ספק כוח 6V, 5A ומעלה | 1 | הזנה לסרוואים (נפרד מה-Arduino) |
+| Arduino Uno | 1 | Controller |
+| DS3218 Pro servo (180° version) | 3 | Right, left and bottom wings |
+| PCA9685 (I2C servo driver) | 1 | Drives the servos on real hardware |
+| HC-SR04 | 1 | Shirt detection |
+| Push button | 1 | Manual start |
+| 6V power supply, 5A or more | 1 | Servo power (separate from the Arduino) |
 
-## מכונת המצבים
+## State machine
 
 ```
 IDLE → DETECTED → FOLD_RIGHT → FOLD_LEFT → FOLD_BOTTOM → RESET → IDLE
 ```
 
-- **IDLE** – מחכה לחולצה: מרחק קטן מ-`DETECT_CM` למשך `DETECT_HOLD_MS`, או לחיצה על הכפתור.
-- **DETECTED** – ספירה לאחור של `COUNTDOWN_MS` כדי שהמשתמש יזיז את הידיים.
-- **FOLD_RIGHT / FOLD_LEFT / FOLD_BOTTOM** – כל כנף נעה בצעדים חלקים לזווית `FOLD_ANGLE` וחוזרת.
-- **RESET** – החזרת כל הכנפיים למצב מנוחה, והמתנה להסרת החולצה לפני חזרה ל-IDLE.
+- **IDLE** – waits for a shirt: distance below `DETECT_CM` for `DETECT_HOLD_MS`, or a button press.
+- **DETECTED** – a `COUNTDOWN_MS` countdown so the user can move their hands away.
+- **FOLD_RIGHT / FOLD_LEFT / FOLD_BOTTOM** – each wing moves in smooth steps to `FOLD_ANGLE` and back.
+- **RESET** – returns all wings to rest and waits for the shirt to be removed before going back to IDLE.
 
-## חיווט (הדמיה)
+## Wiring (simulation)
 
-| רכיב | פין ב-Arduino |
+| Component | Arduino pin |
 |---|---|
-| סרוו ימין | 9 |
-| סרוו שמאל | 10 |
-| סרוו תחתית | 11 |
+| Right servo | 9 |
+| Left servo | 10 |
+| Bottom servo | 11 |
 | HC-SR04 TRIG | 7 |
 | HC-SR04 ECHO | 6 |
-| כפתור (לאדמה, `INPUT_PULLUP`) | 2 |
+| Button (to GND, `INPUT_PULLUP`) | 2 |
 
-בחומרה אמיתית הסרוואים מחוברים לערוצים 0, 1, 2 של ה-PCA9685.
+On real hardware the servos connect to PCA9685 channels 0, 1 and 2.
 
-## הרצה ב-Wokwi
+## Running in Wokwi
 
-1. פתחו פרויקט Arduino Uno חדש ב-[wokwi.com](https://wokwi.com).
-2. הדביקו את תוכן הקבצים שבתיקיית `wokwi/` לכרטיסיות עם אותם שמות: `sketch.ino`, `diagram.json`, `libraries.txt`.
-3. לחצו Start Simulation.
-4. כדי להתחיל את הרצף, הקטינו את `distance` של חיישן ה-HC-SR04 מתחת ל-15 ס"מ (או לחצו על הכפתור).
-5. עקבו אחרי המצבים ב-Serial Monitor.
+1. Create a new Arduino Uno project at [wokwi.com](https://wokwi.com).
+2. Paste the contents of the files in `wokwi/` into the tabs with the same names: `sketch.ino`, `diagram.json`, `libraries.txt`.
+3. Click Start Simulation.
+4. To start the sequence, set the HC-SR04 `distance` below 15 cm (or press the button).
+5. Follow the states in the Serial Monitor.
 
-## מעבר לחומרה אמיתית
+## Moving to real hardware
 
-ב-`wokwi/sketch.ino`:
+In `wokwi/sketch.ino`:
 
 ```cpp
 #define USE_PCA9685 1
 ```
 
-והוסיפו את הספרייה **Adafruit PWM Servo Driver Library**.
+and add the **Adafruit PWM Servo Driver Library**.
 
-### כיול
+### Calibration
 
-הערכים בראש הקובץ הם נקודת פתיחה בלבד:
+The values at the top of the sketch are only a starting point:
 
-| קבוע | משמעות |
+| Constant | Meaning |
 |---|---|
-| `FOLD_ANGLE` | זווית קיפול (170 במקום 180, כי סרוו "180°" לרוב לא מגיע לקצה) |
-| `STEP_DELAY_MS` | מהירות הכנף. ערך קטן יותר = מהיר יותר |
-| `DETECT_CM` | מרחק זיהוי החולצה |
-| `SERVO_MIN` / `SERVO_MAX` | טווח פולסים ב-PCA9685, מתאים לכ-500–2500µs |
+| `FOLD_ANGLE` | Fold angle (170 rather than 180, since a "180°" servo often does not reach the end) |
+| `STEP_DELAY_MS` | Wing speed. Smaller = faster |
+| `DETECT_CM` | Shirt detection distance |
+| `SERVO_MIN` / `SERVO_MAX` | PCA9685 pulse range, roughly 500–2500µs |
 
-### הערות בטיחות
+### Safety notes
 
-- התנועה חוסמת (blocking): כפתור לא עוצר כנף שכבר זזה. מומלץ מתג ניתוק פיזי לספק הכוח של הסרוואים.
-- הסרוואים צורכים זרם גבוה, ולכן יש להזין אותם מספק נפרד ולחבר את האדמות יחד.
+- Motion is blocking: the button does not stop a wing that is already moving. A physical power cutoff for the servo supply is recommended.
+- The servos draw high current, so power them from a separate supply and join the grounds.
 
-## מבנה הריפו
+## Repository layout
 
 ```
 wokwi/
-  sketch.ino      קוד ה-Arduino (FSM)
-  diagram.json    תרשים החיווט של Wokwi
-  libraries.txt   ספריות להדמיה
+  sketch.ino      Arduino code (FSM)
+  diagram.json    Wokwi wiring diagram
+  libraries.txt   Libraries for the simulation
 README.md
+CLAUDE.md         Project rules
 ```
