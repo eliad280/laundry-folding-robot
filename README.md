@@ -9,7 +9,7 @@ A robotics course project: a robot that folds a shirt using four folding wings (
 | Component | Qty | Purpose |
 |---|---|---|
 | Arduino Uno | 1 | Controller |
-| MG996R servo | 4 | Crank drive for the right, left, bottom and top wings |
+| MG996R servo (180° positional version, not the 360° continuous-rotation one) | 4 | Crank drive for the right, left, bottom and top wings |
 | PCA9685 (I2C servo driver) | 1 | Drives the servos on real hardware |
 | HC-SR04 | 1 | Shirt detection |
 | Push button | 1 | Manual start |
@@ -36,7 +36,7 @@ servo horn (crank) --- connecting rod --- curved arm (glued to wing) --- hinge b
 
 - The servo angle is not the wing angle. It depends on the crank length and on which horn hole the rod is attached to.
 - A hole closer to the servo axis gives more force and less travel. A hole farther out gives more travel and less force.
-- The servo's real angular range may be less than 180°. Check it on the actual servo before choosing `FOLD_ANGLE`.
+- The servo's real angular range may be less than 180° (an MG996R often gives about 120°). Check it on the actual servo before choosing `FOLD_ANGLE`.
 - Avoid positions where the crank and the rod line up in a straight line (dead center), where the linkage can jam.
 
 ## Materials
