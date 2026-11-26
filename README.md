@@ -1,6 +1,6 @@
 # Laundry Folding Robot
 
-A robotics course project: a robot that folds a shirt using three folding wings (right, left, bottom). Each wing is moved by a servo through a crank and connecting-rod linkage and a curved arm. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
+A robotics course project: a robot that folds a shirt using four folding wings (right, left, bottom, top). Each wing is moved by a servo through a crank and connecting-rod linkage and a curved arm. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
 
 > Status: work in progress. The code is written, but the robot has not been built or calibrated yet.
 
@@ -9,7 +9,7 @@ A robotics course project: a robot that folds a shirt using three folding wings 
 | Component | Qty | Purpose |
 |---|---|---|
 | Arduino Uno | 1 | Controller |
-| MG996R servo | 3 | Crank drive for the right, left and bottom wings |
+| MG996R servo | 4 | Crank drive for the right, left, bottom and top wings |
 | PCA9685 (I2C servo driver) | 1 | Drives the servos on real hardware |
 | HC-SR04 | 1 | Shirt detection |
 | Push button | 1 | Manual start |
@@ -18,12 +18,12 @@ A robotics course project: a robot that folds a shirt using three folding wings 
 ## State machine
 
 ```
-IDLE → DETECTED → FOLD_RIGHT → FOLD_LEFT → FOLD_BOTTOM → RESET → IDLE
+IDLE → DETECTED → FOLD_RIGHT → FOLD_LEFT → FOLD_BOTTOM → FOLD_TOP → RESET → IDLE
 ```
 
 - **IDLE** – waits for a shirt: distance below `DETECT_CM` for `DETECT_HOLD_MS`, or a button press.
 - **DETECTED** – a `COUNTDOWN_MS` countdown so the user can move their hands away.
-- **FOLD_RIGHT / FOLD_LEFT / FOLD_BOTTOM** – each servo moves in smooth steps to `FOLD_ANGLE` and back, swinging its wing over the table edge.
+- **FOLD_RIGHT / FOLD_LEFT / FOLD_BOTTOM / FOLD_TOP** – each servo moves in smooth steps to `FOLD_ANGLE` and back, swinging its wing over the table edge.
 - **RESET** – returns all wings to rest and waits for the shirt to be removed before going back to IDLE.
 
 ## Mechanism
@@ -52,11 +52,12 @@ servo horn (crank) --- connecting rod --- curved arm (glued to wing) --- hinge b
 | Right servo | 9 |
 | Left servo | 10 |
 | Bottom servo | 11 |
+| Top servo | 12 |
 | HC-SR04 TRIG | 7 |
 | HC-SR04 ECHO | 6 |
 | Button (to GND, `INPUT_PULLUP`) | 2 |
 
-This is the direct-pin mode (`USE_PCA9685 0`), where the servos connect straight to the Arduino pins. In PCA9685 mode (`USE_PCA9685 1`) the servos connect to PCA9685 channels 0, 1 and 2 instead.
+This is the direct-pin mode (`USE_PCA9685 0`), where the servos connect straight to the Arduino pins. In PCA9685 mode (`USE_PCA9685 1`) the servos connect to PCA9685 channels 0, 1, 2 and 3 instead.
 
 ## Using the PCA9685 driver
 
