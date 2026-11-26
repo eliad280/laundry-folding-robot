@@ -25,7 +25,7 @@ const int PIN_BUTTON  = 2;     // manual start (to GND, INPUT_PULLUP)
 
 // ---------- Tuning (calibrate on the real robot) ----------
 const int  HOME_ANGLE        = 0;     // wing flat
-const int  FOLD_ANGLE        = 170;   // wing folded (a "180 deg" servo really gives ~160-180)
+const int  FOLD_ANGLE        = 110;   // servo angle at full fold (MG996R really gives ~120 deg; calibrate on the robot)
 const int  STEP_DELAY_MS     = 15;    // smaller = faster wing (don't shove the shirt)
 const int  DETECT_CM         = 15;    // shirt present if distance < this
 const unsigned long DETECT_HOLD_MS = 1000;   // must be detected this long
