@@ -92,6 +92,8 @@ wokwi/
   sketch.ino      Arduino code (FSM)
   diagram.json    Wiring diagram
   libraries.txt   Libraries
+visualization/
+  robot3d.html    Interactive 3D model of the robot (open in a browser): wings, linkage and servo torque
 README.md
 CLAUDE.md         Project rules
 ```
