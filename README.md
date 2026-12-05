@@ -14,6 +14,13 @@ A robotics course project: a robot that folds a shirt using four folding wings (
 | HC-SR04 | 1 | Shirt detection |
 | Push button | 1 | Manual start |
 | 6V power supply, 5A or more | 1 | Servo power (separate from the Arduino) |
+| USB A-B cable | 1 | Programs the Arduino and powers it (5V from a computer or USB charger) |
+| Dupont jumper wires (male-male, male-female, female-female) | ~10+ | Signal wiring: button, HC-SR04 and PCA9685 I2C |
+| Breadboard (small) | 1 | Button and shared connections |
+| Thick wire, 18-20 AWG | a few meters | Servo power (PCA9685 V+ and GND) |
+| Electrolytic capacitor, 1000µF 25V (observe polarity) | 1-2 | Smooths the servo power rail, across V+ and GND at the PCA9685 |
+
+> The grounds of the 6V supply, the PCA9685 and the Arduino must be connected together (common GND).
 
 ## State machine
 
