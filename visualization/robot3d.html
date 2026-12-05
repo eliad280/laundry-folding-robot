@@ -115,7 +115,7 @@ body{margin:0}
         <span><i style="background:var(--c-servo)"></i>Servo</span>
         <span><i style="background:var(--c-crank)"></i>Crank</span>
         <span><i style="background:var(--c-rod)"></i>Connecting rod</span>
-        <span><i style="background:var(--c-arm)"></i>Arm + plate</span>
+        <span><i style="background:var(--c-arm)"></i>Curved arm</span>
         <span><i style="background:var(--c-final)"></i>Final surface (fixed)</span>
         <span><i style="background:#cfcabd"></i>Wing</span>
       </div>
@@ -124,7 +124,7 @@ body{margin:0}
     <div>
       <h2>Servo angle vs wing angle</h2>
       <svg class="plot" id="plot" viewBox="0 0 320 170" role="img" aria-label="Wing angle as a function of servo angle"></svg>
-      <p class="note">The wing does not move 1:1 with the servo. This linkage gives about 99 deg of wing angle at 110 deg of servo angle (FOLD_ANGLE).</p>
+      <p class="note">The wing does not move 1:1 with the servo. Curved arm 50×30 mm, 8 mm foam board; foot 26 mm from the hinge; servo shaft 26 mm behind and 21 mm below the hinge, 44 mm above the base plate (34 mm riser); horn 38.5 mm; rod 43.5 mm; table top 65 mm above the base plate. About 110 deg of servo angle gives 120 deg of wing angle.</p>
     </div>
 
     <div>
@@ -133,7 +133,7 @@ body{margin:0}
       <input type="range" id="shirt" min="0" max="600" step="10" value="250" style="width:100%;accent-color:var(--c-servo)">
       <svg class="plot" id="plot2" viewBox="0 0 320 170" role="img" aria-label="Servo torque as a function of servo angle"></svg>
       <ul class="sumlist" id="torqueSummary"></ul>
-      <p class="note">Units: kg*cm. Model: gravity torque of the wing and shirt about the hinge, multiplied by the linkage ratio (dphi/dtheta) and divided by 80% efficiency. Wing weight = area x 0.043 g/cm2 (5 mm foam board) + 25 g for the arm. The shirt is split between the wings by area. Hinge friction, acceleration and fabric drag are not included, so keep a margin. A negative value means the wing is past vertical and gravity pulls it down, so the servo only brakes.</p>
+      <p class="note">Units: kg*cm. Model: gravity torque of the wing and shirt about the hinge, multiplied by the linkage ratio (dphi/dtheta) and divided by 80% efficiency. Wing weight = area x 0.069 g/cm2 (8 mm foam board, estimated from 0.043 for 5 mm) + 25 g for the arm. The shirt is split between the wings by area. Hinge friction, acceleration and fabric drag are not included, so keep a margin. A negative value means the wing is past vertical and gravity pulls it down, so the servo only brakes.</p>
     </div>
   </aside>
 </div>
@@ -144,10 +144,24 @@ body{margin:0}
 (function(){
 const D2R=Math.PI/180;
 // ---------- Linkage (side view of one wing: x = into the wing, y = up, hinge at 0,0), cm ----------
-const P0=[-1.42,-7.15];            // arm end, wing-local
-const S=[-6.44,-5.94];             // servo shaft
-const CR=5.0;                      // crank length
-const TH0=143*D2R, SG=-1;          // crank start angle and direction
+// Curved arm from the drawing (mm, arm frame: foot bottom at y=0, 50 mm overall, 30 mm tall, rod hole at 6,27).
+// Its flat foot is bolted under the wing with the foot's inner end ARM_U from the hinge; the arm hangs below the wing.
+const ARM_U=2.6;                   // cm, hinge to the inner end of the foot
+const ARM_T=0.8;                   // wing thickness (8 mm foam board), cm
+function armToWing(p){return [ARM_U+(p[0]-35)/10,-ARM_T-p[1]/10];}
+function armOutline(){
+  const pts=[],E=(cx,cy,rx,ry,a0,a1,n)=>{for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*D2R;pts.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}};
+  pts.push([6,30]);E(16.8,2.8,33.2,27.2,90,0,24);pts.push([50,0],[35,0]);
+  E(18.2,2.8,16.8,18.4,0,90,18);pts.push([6,24]);
+  for(let a=-60;a<=60;a+=20)pts.push([6-3*Math.cos(a*D2R),27+3*Math.sin(a*D2R)]);
+  return pts.map(armToWing);
+}
+const P0=armToWing([6,27]);        // rod hole, wing-local
+// Servo shaft, horn and rod found by optimisation: >=120 deg of wing travel within 110 deg of servo travel,
+// every moving part at least 5 mm above the base plate (BASE_Y), servo body under the table.
+const S=[-2.6,-2.1];               // servo shaft
+const CR=3.85;                     // crank (horn) length; rod length 4.35 follows from TH0
+const TH0=-112.6*D2R, SG=1;        // crank start angle and direction
 const C0=[S[0]+CR*Math.cos(TH0),S[1]+CR*Math.sin(TH0)];
 const ROD=Math.hypot(P0[0]-C0[0],P0[1]-C0[1]);
 const RHO=Math.hypot(P0[0],P0[1]), A0=Math.atan2(P0[1],P0[0]);
@@ -168,7 +182,7 @@ function solvePhi(deg,prev){
 }
 const curve=[];{let p=0;for(let d=0;d<=SERVO_MAX;d++){p=solvePhi(d,p);curve.push(p/D2R);}}
 // ---------- Torque model (virtual work): servo torque = hinge torque x dPhi/dTheta / efficiency ----------
-const FOAM_G_CM2=0.043, HARDWARE_G=25, EFFICIENCY=0.8, STALL=10, SAFE=5;   // kapa 5mm, arm+plate+glue, MG996R ~10 kg*cm
+const FOAM_G_CM2=0.069, HARDWARE_G=25, EFFICIENCY=0.8, STALL=10, SAFE=5;   // kapa 8mm (0.043 for 5mm, scaled), arm+plate+glue, MG996R ~10 kg*cm
 let shirtTotalG=250;
 const ratio=curve.map((_,i)=>{const a=Math.max(0,i-1),b=Math.min(SERVO_MAX,i+1);return (curve[b]-curve[a])/(b-a);});
 function wingMassG(def){return def.len*def.wid*FOAM_G_CM2+HARDWARE_G;}
@@ -180,7 +194,7 @@ function servoTorque(def,deg){ // kg*cm, + means the servo must push against gra
 }
 
 // ---------- Layout (top view; x right, z down in the picture) ----------
-const G=1.2, T=0.6;
+const G=1.2, T=0.8;
 const wingDefs=[
   {id:'R',name:'Right wing',size:'30×60',ch:0,code:'FOLD_RIGHT',  hinge:[16.2,-14.5], alpha:0,         len:30, wid:61,  tint:0xd9d4c6},
   {id:'L',name:'Left wing',size:'30×60',ch:1,code:'FOLD_LEFT',   hinge:[-16.2,-14.5],alpha:Math.PI,   len:30, wid:61,  tint:0xd9d4c6},
@@ -212,9 +226,9 @@ function outline(mesh,color){const e=new THREE.LineSegments(new THREE.EdgesGeome
 const finalMat=mat(C.final);
 const finalMesh=box(30,T,30,finalMat,0,-T/2,-30);scene.add(finalMesh);outline(finalMesh);
 const frameGroup=new THREE.Group();scene.add(frameGroup);
-const BASE_Y=-17;
+const BASE_Y=-6.5;                 // top of the base plate (servos, breadboard), 65 mm under the table top
 const baseMat=mat(C.base,{transparent:true,opacity:.35,depthWrite:false});
-frameGroup.add(box(104,1,104,baseMat,0,BASE_Y,1));
+frameGroup.add(box(104,1,104,baseMat,0,BASE_Y-.5,1));
 [[-50,-48],[50,-48],[-50,50],[50,50]].forEach(p=>{frameGroup.add(box(2,-BASE_Y-T,2,mat(C.dark),p[0],(BASE_Y-T)/2,p[1]));});
 
 const wings=[];
@@ -232,21 +246,23 @@ wingDefs.forEach(def=>{
   pin.rotation.x=Math.PI/2;pin.position.set(0,0,0);frame.add(pin);
   // arm + plate (rigid with the wing)
   const armG=new THREE.Group();wg.add(armG);
-  armG.add(box(4,.4,4,mat(C.arm),2.6,-T-.2,0));
-  // arm as in the sketch: leaves the plate going straight down, then bends outward past the hinge edge
-  const arc=new THREE.QuadraticBezierCurve3(new THREE.Vector3(1.4,-T-.4,0),new THREE.Vector3(1.4,P0[1],0),new THREE.Vector3(P0[0],P0[1],0));
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(arc,48,.5,10),mat(C.arm));armG.add(tube);
+  // curved arm from the drawing: flat foot bolted under the wing, rod hole at the free end
+  const ash=new THREE.Shape(armOutline().map(p=>new THREE.Vector2(p[0],p[1])));
+  const hole=new THREE.Path();hole.absarc(P0[0],P0[1],.15,0,Math.PI*2,true);ash.holes.push(hole);
+  const ageo=new THREE.ExtrudeGeometry(ash,{depth:.5,bevelEnabled:false});ageo.translate(0,0,-.25);
+  const amesh=new THREE.Mesh(ageo,mat(C.arm));armG.add(amesh);outline(amesh);
   const armPin=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.6,12),mat(C.metal));
   armPin.rotation.x=Math.PI/2;armPin.position.set(P0[0],P0[1],.8);armG.add(armPin);
   // servo (fixed in the frame)
   const fx=new THREE.Group();frame.add(fx);
-  const mid=(TH0+SG*FOLD_ANGLE*.5*D2R), bdx=-Math.cos(mid), bdy=-Math.sin(mid), ba=Math.atan2(bdy,bdx);
+  const bdx=-1, bdy=0, ba=0;       // servo body lies flat, pointing away from the hinge, just under the table
   const sv=new THREE.Group();sv.position.set(S[0]+bdx*1.05,S[1]+bdy*1.05,-1.2);sv.rotation.z=ba;
   sv.add(box(4.1,2.0,3.6,mat(C.servo),0,0,0));
   const tabs=box(5.6,.4,3.6,mat(C.servo),0,0,0);sv.add(tabs);
   fx.add(sv);
-  const topY=S[1]+bdy*1.05-1.3, postH=topY-BASE_Y;
-  fx.add(box(1.6,postH,1.6,mat(C.dark),S[0]+bdx*1.05,BASE_Y+postH/2,-1.2));
+  // riser block under the servo: the servo lies on its side so the shaft is parallel to the hinge
+  const topY=S[1]-1.0, postH=topY-BASE_Y;
+  fx.add(box(4.1,postH,3.6,mat(C.dark),S[0]+bdx*1.05,BASE_Y+postH/2,-1.2));
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.5,20),mat(C.servo));hub.rotation.x=Math.PI/2;hub.position.set(S[0],S[1],.65);fx.add(hub);
   const crank=box(CR+.9,.9,.35,mat(C.crank),0,0,.95);crank.geometry.translate((CR)/2,0,0);fx.add(crank);crank.position.set(S[0],S[1],.95);
   const cpin=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.0,12),mat(C.metal));cpin.rotation.x=Math.PI/2;fx.add(cpin);
