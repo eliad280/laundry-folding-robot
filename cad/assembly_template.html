@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linkage assembly - printed parts</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--ink:#1d2330;--muted:#667085;--line:#d9dde6;--accent:#2457e6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.app{display:grid;grid-template-columns:1fr 360px;height:100vh}
+#stage{position:relative;overflow:hidden;background:linear-gradient(#e6ebf4,#f8f9fc)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.lbl{position:absolute;pointer-events:none;font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;background:rgba(255,255,255,.9);border:1.5px solid;white-space:nowrap;transform:translate(-50%,-130%)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted)}
+.banner{position:absolute;left:12px;top:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px 24px}
+h1{font-size:17px;margin:0 0 4px}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+p{margin:4px 0}
+.sub{color:var(--muted);font-size:12.5px}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.row input[type=range]{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fafbfd}
+.step b{display:block}
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.item{display:flex;align-items:center;gap:8px;padding:4px 8px;border-top:1px solid var(--line);cursor:pointer}
+.item:first-child{border-top:0}
+.item:hover,.item.sel{background:#eef2fb}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.item .qty{margin-left:auto;color:var(--muted);font-size:12px}
+.grp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#f2f4f8;padding:3px 8px}
+.info{margin-top:8px;font-size:13px;border-left:3px solid var(--accent);padding:4px 10px;background:#f6f8fd;min-height:52px}
+.readout{font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div class="banner" id="banner"></div>
+    <div class="hint">Drag: rotate. Right-drag or Shift-drag: pan. Wheel: zoom. Hover a part in the list to find it.</div>
+  </div>
+  <aside>
+    <h1>Printed linkage - assembly</h1>
+    <p class="sub">Real STL meshes of the printed parts, placed with the actual linkage geometry (mm). One set per wing.</p>
+
+    <h2>Motion</h2>
+    <div class="row"><span style="width:92px">Servo angle</span><input type="range" id="deg" min="0" max="107" step="0.5" value="0"><span class="readout" id="degOut"></span></div>
+    <div class="row"><span style="width:92px">Wing angle</span><span class="readout" id="phiOut" style="text-align:left"></span></div>
+    <div class="row"><button id="bClosed">Closed</button><button id="bFold">Folded</button><button id="bPlay">Play</button></div>
+
+    <h2>Exploded view</h2>
+    <div class="row"><input type="range" id="expl" min="0" max="1" step="0.01" value="0"></div>
+
+    <h2>Assembly steps</h2>
+    <div class="row"><button id="bPrev">Prev</button><span class="readout" id="stepOut" style="flex:1;text-align:center"></span><button id="bNext">Next</button><button id="bAll">All</button></div>
+    <div class="step" id="stepBox"></div>
+
+    <h2>Display</h2>
+    <div class="row"><label><input type="checkbox" id="cLbl" checked> Labels</label><label><input type="checkbox" id="cBoard" checked> Translucent boards</label><label><input type="checkbox" id="cHw" checked> Hardware</label></div>
+
+    <h2>Parts</h2>
+    <div class="list" id="list"></div>
+    <div class="info" id="info">Click a part in the list for details.</div>
+  </aside>
+</div>
+
+<script>
+const MESH = /*MESH_JSON*/{};
+const PRM = /*PARAMS_JSON*/{};
+(function(){
+const D2R=Math.PI/180;
+
+// ---------- small matrix library (column-major 4x4) ----------
+const I4=()=>[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+function mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+const Tm=(x,y,z)=>{const m=I4();m[12]=x;m[13]=y;m[14]=z;return m;};
+const Rz=a=>{const c=Math.cos(a),s=Math.sin(a);return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1];};
+const Rx=a=>{const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];};
+const Bs=(cx,cy,cz)=>[cx[0],cx[1],cx[2],0, cy[0],cy[1],cy[2],0, cz[0],cz[1],cz[2],0, 0,0,0,1];
+const apply=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
+function lookAt(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);
+  let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);
+  const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];}
+
+// ---------- primitive meshes (triangle soup, positions only) ----------
+function box(x0,x1,y0,y1,z0,z1){
+  const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const f=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[0,3,7,4],[1,2,6,5]],o=[];
+  for(const q of f)for(const i of [0,1,2,0,2,3])o.push(...v[q[i]]);
+  return new Float32Array(o);
+}
+function cyl(r,z0,z1,n){ // axis along +z, centred on the origin
+  const o=[],P=(i,z)=>{const a=2*Math.PI*i/n;return [r*Math.cos(a),r*Math.sin(a),z];};
+  for(let i=0;i<n;i++){
+    const a=P(i,z0),b=P(i+1,z0),c=P(i+1,z1),d=P(i,z1);
+    o.push(...a,...b,...c, ...a,...c,...d, ...d,...c,...[0,0,z1], ...a,...[0,0,z0],...b);
+  }
+  return new Float32Array(o);
+}
+function decode(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Float32Array(u.buffer);}
+
+// ---------- linkage kinematics (side view, hinge at 0,0; x into the wing, y up; mm) ----------
+const S=PRM.S, P0=PRM.P0, CR=PRM.CR, ROD=PRM.ROD, TH0=PRM.TH0*D2R;
+const RHO=Math.hypot(P0[0],P0[1]), A0=Math.atan2(P0[1],P0[0]);
+const tipAt=t=>[S[0]+CR*Math.cos(t),S[1]+CR*Math.sin(t)];
+function solvePhi(deg,prev){
+  const t=TH0+deg*D2R,C=tipAt(t),d=Math.hypot(C[0],C[1]);
+  const a=(RHO*RHO-ROD*ROD+d*d)/(2*d),h2=RHO*RHO-a*a;if(h2<0)return prev;
+  const h=Math.sqrt(h2),ux=C[0]/d,uy=C[1]/d;let best=prev,bd=1e9;
+  for(const s of [1,-1]){const px=a*ux-s*h*uy,py=a*uy+s*h*ux;
+    let ph=Math.atan2(py,px)-A0;ph=((ph+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    if(Math.abs(ph-prev)<bd){bd=Math.abs(ph-prev);best=ph;}}
+  return best;
+}
+function phiOf(deg){let p=0;for(let d=0;d<Math.floor(deg);d++)p=solvePhi(d+1,p);return solvePhi(deg,p);}
+
+// ---------- state ----------
+const st={deg:0,expl:0,step:7,labels:true,board:true,hw:true,hover:null,sel:null,play:false};
+const NSTEP=7;
+const STEPS=[
+ {t:'Base plate and servo mount',x:'Screw the servo mount to the base plate through the four flange holes (3.6 mm). The wall of the mount faces the table; its opening is open at the top.'},
+ {t:'Servo into the mount',x:'Push the MG996R through the opening from the front so the body passes through the wall and the mounting tabs rest on the front face. Bolt the tabs with four M3 x 16 bolts, nuts behind the wall. The shaft ends up 26.6 mm above the base, parallel to the wing hinge.'},
+ {t:'Stock disc horn',x:'Fit the round disc horn from the servo kit on the output spline. Rotate the servo to its 0 position first and point the disc holes so the extension will aim toward the wing, 36 deg below horizontal.'},
+ {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 6 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw through the 7 mm hole.'},
+ {t:'Wing bracket and counter plate',x:'Glue the bracket plate under the wing (rod hole 26.7 mm from the hinge), put the counter plate on top, and pass two M3 x 16 bolts through all layers with nuts under the bracket. The counter plate keeps the bolts from pulling through the foam.'},
+ {t:'Connecting rod',x:'Fit the rod between the bracket tab and the horn extension with two M3 x 14 bolts and lock nuts. Do not over-tighten: both joints must rotate freely. From here the servo drives the wing.'},
+ {t:'Finished - test the motion',x:'Move the servo from 0 to 107 deg: the wing goes from flat to about 120 deg. Check that nothing touches at full fold (about 1 mm to the table edge), then set FOLD_ANGLE in the sketch.'}
+];
+
+// ---------- parts ----------
+const PRINTED='printed',STOCK='stock',HW='hardware';
+const parts=[];
+const COL={mount:[.95,.55,.16],horn:[.95,.72,.03],rod:[.55,.24,.94],bracket:[.85,.31,.24],counter:[.12,.66,.59],
+  servo:[.20,.24,.32],disc:[.92,.92,.94],metal:[.68,.71,.77],base:[.72,.75,.82],board:[.91,.88,.81],hinge:[.35,.37,.42]};
+function add(p){p.pieces=p.pieces.map(q=>({geom:q.geom,m:q.m||I4()}));parts.push(p);return p;}
+const mount_m=(x0,y0)=>mul(Tm(x0,y0,0),Rx(-Math.PI/2));   // mount frame: X->x, Y->-z, Z->up
+const sx=PRM.MOUNT_X0, by=PRM.BASE_Y, SH=PRM.SHAFT_H;
+
+// static group
+add({id:'base',name:'Base plate',kind:STOCK,color:COL.base,alpha:1,step:1,ex:[0,0,0],
+  info:'Plate under the whole robot. Holds the servo mounts, the breadboard and the electronics.',
+  pieces:[{geom:box(-90,90,by-4,by,-45,45)}],model:()=>I4()});
+add({id:'table',name:'Table plate (8 mm foam board)',kind:STOCK,color:COL.board,alpha:.35,step:1,ex:[0,0,0],board:true,
+  info:'The fixed work surface. The servos sit 48 mm below its top face.',
+  pieces:[{geom:box(-90,0,-8,0,-32,28)}],model:()=>I4()});
+add({id:'hinge',name:'Hinge axis',kind:STOCK,color:COL.hinge,alpha:1,step:1,ex:[0,0,0],
+  info:'The wing rotates about this line, at the top edge between the table and the wing. All distances in the design are measured from it.',
+  pieces:[{geom:cyl(1.0,-34,30,16)}],model:()=>I4()});
+add({id:'mount',name:'Servo mount',kind:PRINTED,color:COL.mount,alpha:1,step:1,ex:[0,16,0],qty:'x4',mesh:'servo_mount',
+  info:'Printed. The flange screws to the base plate; the wall holds the servo by its mounting tabs and keeps the shaft 26.6 mm above the base, with the output end pointing away from the wall.',
+  pieces:[{geom:'servo_mount'}],model:()=>mount_m(sx,by)});
+// flange screws
+{const pcs=[];for(const X of [-38,38])for(const Y of [-22,8]){const m=mul(Tm(sx+X,by,-Y),Rx(-Math.PI/2));
+  pcs.push({geom:cyl(1.5,-4,4,10),m:mul(m,Tm(0,0,0))},{geom:cyl(3.2,4,6.5,14),m});}
+ add({id:'mscrews',name:'Flange screws (x4)',kind:HW,color:COL.metal,alpha:1,step:1,ex:[0,45,0],
+  info:'Four wood or M3 screws through the flange holes into the base plate. Use screws that fit your base material.',pieces:pcs,model:()=>I4()});}
+// servo
+{const yc=by+SH, bx=sx;  // body centre x
+ add({id:'servo',name:'MG996R servo',kind:STOCK,color:COL.servo,alpha:1,step:2,ex:[0,0,-24],
+  info:'Lies on its side. Body 40.3 x 20 x 36.6 mm; the shaft is 10 mm from one end of the body and points away from the wall, toward the viewer in the exploded view.',
+  pieces:[{geom:box(bx-20.15,bx+20.15,yc-10,yc+10,-15,21.6)},{geom:box(bx-26.8,bx+26.8,yc-10,yc+10,-7.5,-5)},
+   {geom:cyl(6,0,2,24),m:Tm(PRM.S[0],PRM.S[1],-17)}],model:()=>I4()});
+ const pb=[],pn=[];
+ for(const X of [-24.75,24.75])for(const dy of [-5,5]){const m=Tm(bx+X,yc+dy,0);
+  pb.push({geom:cyl(1.5,-7.5,2.4,10),m},{geom:cyl(2.75,-9.5,-7.5,14),m});
+  pn.push({geom:cyl(3.2,0,2.4,6),m});}
+ add({id:'sbolts',name:'Servo bolts M3 x 16 (x4)',kind:HW,color:COL.metal,alpha:1,step:2,ex:[0,0,-62],
+  info:'Pass through the servo tabs and the mount wall.',pieces:pb,model:()=>I4()});
+ add({id:'snuts',name:'Servo nuts M3 (x4)',kind:HW,color:COL.metal,alpha:1,step:2,ex:[0,0,26],
+  info:'On the back of the wall, outside the servo opening.',pieces:pn,model:()=>I4()});
+}
+// horn group (rotates with the servo)
+const hornM=()=>mul(Tm(S[0],S[1],0),Rz(TH0+st.deg*D2R));
+add({id:'disc',name:'Stock disc horn',kind:STOCK,color:COL.disc,alpha:1,step:3,ex:[0,0,-46],
+  info:'The round horn that comes with the servo. It sits on the output spline and drives the extension.',
+  pieces:[{geom:cyl(9,-19,-17,40)}],model:()=>mul(Tm(S[0],S[1],0),Rz(TH0+st.deg*D2R))});
+add({id:'horn',name:'Horn extension',kind:PRINTED,color:COL.horn,alpha:1,step:4,ex:[0,0,-72],qty:'x4',mesh:'horn_extension',
+  info:'Printed. The pocket on the servo side takes the disc horn. The far hole is 33.5 mm from the shaft and carries the rod. This is the crank of the four-bar linkage.',
+  pieces:[{geom:'horn_extension',m:mul(Tm(0,0,-17),Bs([1,0,0],[0,-1,0],[0,0,-1]))}],model:()=>hornM()});
+add({id:'cscrew',name:'Horn centre screw',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-98],
+  info:'The stock screw that clamps the disc on the spline; its head sits inside the 7 mm hole of the extension.',
+  pieces:[{geom:cyl(2.9,-21.4,-19,16)},{geom:cyl(1.5,-19,-12,10)}],model:()=>hornM()});
+add({id:'hscrews',name:'Horn screws M2 x 6 (x2)',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-100],
+  info:'Lock the extension to the disc so torque is transmitted. Check where the outermost holes of your disc are and set DISC_HOLE_R in make_parts.py if they differ from 7 mm.',
+  pieces:[1,-1].flatMap(s=>[{geom:cyl(1.0,-22,-16,8),m:Tm(0,s*PRM.DISC_HOLE_R,0)},{geom:cyl(1.9,-23.2,-22,12),m:Tm(0,s*PRM.DISC_HOLE_R,0)}]),model:()=>hornM()});
+// rod
+function rodState(){const phi=st.step>=6?phiOf(st.deg):0,t=TH0+st.deg*D2R;const F=tipAt(t);
+  const c=Math.cos(phi),s=Math.sin(phi);const P=[P0[0]*c-P0[1]*s,P0[0]*s+P0[1]*c];return {phi,F,P,ang:Math.atan2(P[1]-F[1],P[0]-F[0])};}
+add({id:'rod',name:'Connecting rod',kind:PRINTED,color:COL.rod,alpha:1,step:6,ex:[0,0,-122],qty:'x4',mesh:'connecting_rod',
+  info:'Printed. 26.9 mm between the holes. Lies outside the horn extension and the bracket tab, so it never rubs on the servo or the plate.',
+  pieces:[{geom:'connecting_rod',m:Tm(0,0,-26)}],model:()=>{const r=rodState();return mul(Tm(r.F[0],r.F[1],0),Rz(r.ang));}});
+add({id:'rbolt1',name:'Rod bolt at the horn tip',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,-148],
+  info:'M3 x 14 bolt with the head on the outside and a lock nut on the servo side. Use a nylon lock nut, snug but free to turn.',
+  pieces:[{geom:cyl(1.5,-28.4,-14.6,10)},{geom:cyl(2.75,-28.4,-26,14)}],model:()=>{const r=rodState();return Tm(r.F[0],r.F[1],0);}});
+add({id:'rnut1',name:'Rod nut at the horn tip',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,30],
+  info:'M3 lock nut on the servo side of the extension.',pieces:[{geom:cyl(3.2,-17,-14.6,6)}],model:()=>{const r=rodState();return Tm(r.F[0],r.F[1],0);}});
+// wing group (rotates by phi about the hinge)
+const wingM=()=>Rz(st.step>=6?phiOf(st.deg):0);
+add({id:'wing',name:'Wing (8 mm foam board)',kind:STOCK,color:COL.board,alpha:.35,step:1,ex:[0,0,0],board:true,
+  info:'The moving wing, cut short here. Real side wings are 300 mm long.',
+  pieces:[{geom:box(0,130,-8,0,-32,28)}],model:wingM});
+add({id:'bracket',name:'Wing bracket',kind:PRINTED,color:COL.bracket,alpha:1,step:5,ex:[0,-30,0],qty:'x4',mesh:'wing_bracket',
+  info:'Printed. The plate is glued and bolted under the wing; the tab hangs down and carries the rod pivot, 26.7 mm from the hinge and 7 mm below the wing.',
+  pieces:[{geom:'wing_bracket',m:mul(Tm(0,-8,-22),Bs([1,0,0],[0,0,1],[0,-1,0]))}],model:wingM});
+add({id:'counter',name:'Counter plate',kind:PRINTED,color:COL.counter,alpha:1,step:5,ex:[0,36,0],qty:'x4',mesh:'counter_plate',
+  info:'Printed. Sits on top of the wing so the two bolts clamp the foam between two stiff plates instead of crushing it.',
+  pieces:[{geom:'counter_plate',m:mul(Tm(17,2,-22),Bs([1,0,0],[0,0,1],[0,-1,0]))}],model:wingM});
+{ const fix=Rx(-Math.PI/2);   // local z -> +y, so the cylinders stand upright
+ add({id:'bbolts',name:'Bracket bolts M3 x 16 (x2)',kind:HW,color:COL.metal,alpha:1,step:5,ex:[0,62,0],
+  info:'Through the counter plate, the wing and the bracket plate.',
+  pieces:[20.5,37.5].flatMap(X=>[{geom:cyl(1.5,-12.4,2,10),m:mul(Tm(X,0,-11),fix)},{geom:cyl(2.75,2,4,14),m:mul(Tm(X,0,-11),fix)}]),model:wingM});
+ add({id:'bnuts',name:'Bracket nuts M3 (x2)',kind:HW,color:COL.metal,alpha:1,step:5,ex:[0,-66,0],
+  info:'Under the bracket plate, clear of the tab.',
+  pieces:[20.5,37.5].map(X=>({geom:cyl(3.2,-12.4,-10,6),m:mul(Tm(X,0,-11),fix)})),model:wingM});
+}
+add({id:'rbolt2',name:'Rod bolt at the bracket',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,30],
+  info:'M3 x 14 bolt through the bracket tab and the rod; head on the servo side.',
+  pieces:[{geom:cyl(1.5,-28.4,-14.6,10),m:Tm(P0[0],P0[1],0)},{geom:cyl(2.75,-17,-14.6,14),m:Tm(P0[0],P0[1],0)}],model:wingM});
+add({id:'rnut2',name:'Rod nut at the bracket',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,-148],
+  info:'M3 lock nut on the outside of the rod.',pieces:[{geom:cyl(3.2,-28.4,-26,6),m:Tm(P0[0],P0[1],0)}],model:wingM});
+
+// ---------- WebGL ----------
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">WebGL is not available in this browser.</p>');return;}
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,`attribute vec3 aPos;attribute vec3 aNor;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec3 vW;
+void main(){vec4 w=uM*vec4(aPos,1.0);vW=w.xyz;vN=(uM*vec4(aNor,0.0)).xyz;gl_Position=uVP*w;}`));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec3 uCol;uniform float uAlpha;uniform vec3 uEye;uniform float uMix;uniform vec3 uMixCol;varying vec3 vN;varying vec3 vW;
+void main(){vec3 n=normalize(vN);vec3 v=normalize(uEye-vW);if(dot(n,v)<0.0)n=-n;
+float d=max(dot(n,normalize(vec3(.35,.8,.55))),0.0);float d2=max(dot(n,normalize(vec3(-.6,.25,-.6))),0.0);
+vec3 c=uCol*(.34+.62*d+.22*d2);c=mix(c,uMixCol,uMix);gl_FragColor=vec4(c,uAlpha);}`));
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const loc={aPos:gl.getAttribLocation(prog,'aPos'),aNor:gl.getAttribLocation(prog,'aNor')};
+const U=n=>gl.getUniformLocation(prog,n);const uVP=U('uVP'),uM=U('uM'),uCol=U('uCol'),uAlpha=U('uAlpha'),uEye=U('uEye'),uMix=U('uMix'),uMixCol=U('uMixCol');
+const meshCache={};
+function meshOf(g){
+  if(typeof g==='string'){if(!meshCache[g])meshCache[g]=decode(MESH[g]);return meshCache[g];}
+  return g;
+}
+function upload(pos){
+  const n=pos.length/9,data=new Float32Array(pos.length*2);
+  for(let i=0;i<n;i++){const a=pos.subarray(i*9,i*9+9);
+    const ux=a[3]-a[0],uy=a[4]-a[1],uz=a[5]-a[2],vx=a[6]-a[0],vy=a[7]-a[1],vz=a[8]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    for(let k=0;k<3;k++){const o=(i*3+k)*6;data[o]=a[k*3];data[o+1]=a[k*3+1];data[o+2]=a[k*3+2];data[o+3]=nx;data[o+4]=ny;data[o+5]=nz;}}
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {buf:b,count:n*3};
+}
+for(const p of parts){
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(const pc of p.pieces){const pos=meshOf(pc.geom);pc.gpu=upload(pos);
+    for(let i=0;i<pos.length;i+=3){const w=apply(pc.m,[pos[i],pos[i+1],pos[i+2]]);for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],w[k]);mx[k]=Math.max(mx[k],w[k]);}}}
+  p.anchor=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+}
+gl.enable(gl.DEPTH_TEST);
+
+// ---------- camera ----------
+const cam={yaw:148*D2R,pitch:24*D2R,dist:290,tgt:[14,-24,-6]};
+let VP=I4(),eye=[0,0,0];
+function resize(){const r=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}}
+function updateCam(){
+  const cp=Math.cos(cam.pitch);
+  const k=1+0.75*st.expl,d=cam.dist*k,tg=[cam.tgt[0]+25*st.expl,cam.tgt[1]+8*st.expl,cam.tgt[2]-35*st.expl];  // pull back when exploded
+  eye=[tg[0]+d*cp*Math.sin(cam.yaw),tg[1]+d*Math.sin(cam.pitch),tg[2]+d*cp*Math.cos(cam.yaw)];
+  VP=mul(persp(38*D2R,canvas.width/canvas.height,10,3000),lookAt(eye,tg,[0,1,0]));
+}
+let drag=null;
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey};});
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.pan){const k=cam.dist*0.0016,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);
+    const rx=[-cy,0,sy];  // screen-right in world
+    cam.tgt=[cam.tgt[0]-rx[0]*dx*k,cam.tgt[1]+dy*k,cam.tgt[2]-rx[2]*dx*k];}
+  else{cam.yaw-=dx*0.006;cam.pitch=Math.max(-1.45,Math.min(1.45,cam.pitch+dy*0.006));}});
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(60,Math.min(1200,cam.dist*Math.exp(e.deltaY*0.001)));},{passive:false});
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const bg=[.93,.94,.97];
+function partVisible(p){return p.step<=st.step&&(st.hw||p.kind!==HW)&&!p.off;}
+function buildList(){
+  const L=$('list');L.innerHTML='';
+  for(const [k,title] of [[PRINTED,'Printed (print 4 of each)'],[STOCK,'Stock parts'],[HW,'Hardware']]){
+    L.insertAdjacentHTML('beforeend',`<div class="grp">${title}</div>`);
+    for(const p of parts.filter(q=>q.kind===k)){
+      const c=p.color.map(v=>Math.round(v*255));
+      const d=document.createElement('div');d.className='item';d.dataset.id=p.id;
+      d.innerHTML=`<input type="checkbox" checked><span class="sw" style="background:rgb(${c})"></span><span>${p.name}</span><span class="qty">${p.qty||''}</span>`;
+      d.querySelector('input').addEventListener('click',e=>{e.stopPropagation();p.off=!e.target.checked;});
+      d.addEventListener('mouseenter',()=>st.hover=p.id);d.addEventListener('mouseleave',()=>st.hover=null);
+      d.addEventListener('click',()=>{st.sel=st.sel===p.id?null:p.id;refreshUI();});
+      L.appendChild(d);
+    }
+  }
+}
+function refreshUI(){
+  $('degOut').textContent=st.deg.toFixed(1)+' deg';
+  $('stepOut').textContent='Step '+st.step+' / '+NSTEP;
+  const s=STEPS[st.step-1];$('stepBox').innerHTML=`<b>${st.step}. ${s.t}</b>${s.x}`;
+  $('banner').textContent='Step '+st.step+' of '+NSTEP+': '+s.t;
+  for(const el of document.querySelectorAll('.item'))el.classList.toggle('sel',el.dataset.id===st.sel);
+  const p=parts.find(q=>q.id===st.sel);
+  $('info').innerHTML=p?`<b>${p.name}</b><br>${p.info}`:'Click a part in the list for details.';
+}
+$('deg').addEventListener('input',e=>{st.deg=+e.target.value;st.play=false;$('bPlay').classList.remove('on');refreshUI();});
+$('expl').addEventListener('input',e=>st.expl=+e.target.value);
+$('bClosed').onclick=()=>{st.deg=0;$('deg').value=0;st.play=false;$('bPlay').classList.remove('on');refreshUI();};
+$('bFold').onclick=()=>{st.deg=107;$('deg').value=107;st.play=false;$('bPlay').classList.remove('on');refreshUI();};
+$('bPlay').onclick=()=>{st.play=!st.play;$('bPlay').classList.toggle('on',st.play);};
+$('bPrev').onclick=()=>{st.step=Math.max(1,st.step-1);refreshUI();};
+$('bNext').onclick=()=>{st.step=Math.min(NSTEP,st.step+1);refreshUI();};
+$('bAll').onclick=()=>{st.step=NSTEP;refreshUI();};
+$('cLbl').onchange=e=>st.labels=e.target.checked;
+$('cBoard').onchange=e=>st.board=e.target.checked;
+$('cHw').onchange=e=>{st.hw=e.target.checked;};
+buildList();refreshUI();
+
+// labels
+const stage=$('stage');const lbls={};
+for(const p of parts.filter(q=>q.kind===PRINTED)){const d=document.createElement('div');d.className='lbl';d.textContent=p.name;
+  d.style.borderColor='rgb('+p.color.map(v=>Math.round(v*255))+')';stage.appendChild(d);lbls[p.id]=d;}
+
+// ---------- draw ----------
+function drawPart(p,t,pass){
+  const hl=st.hover||st.sel;
+  let mix=0,mc=bg;
+  if(hl){if(hl===p.id){mix=.0;}else{mix=.72;mc=bg;}}
+  else if(st.step<NSTEP&&p.step===st.step&&p.kind!==STOCK||(st.step<NSTEP&&p.step===st.step&&p.id==='servo')){mix=.16+.12*Math.sin(t*4);mc=[1,1,1];}
+  if(hl===p.id){mix=.18+.12*Math.sin(t*6);mc=[1,.95,.4];}
+  const a=p.board?(st.board?p.alpha:1):p.alpha;
+  const M0=p.model();const e=p.ex.map(v=>v*st.expl);
+  const mm=mul(Tm(e[0],e[1],e[2]),M0);
+  gl.uniform3fv(uCol,p.color);gl.uniform1f(uAlpha,a);gl.uniform1f(uMix,mix);gl.uniform3fv(uMixCol,mc);
+  for(const pc of p.pieces){
+    gl.uniformMatrix4fv(uM,false,new Float32Array(mul(mm,pc.m)));
+    gl.bindBuffer(gl.ARRAY_BUFFER,pc.gpu.buf);
+    gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);
+    gl.enableVertexAttribArray(loc.aNor);gl.vertexAttribPointer(loc.aNor,3,gl.FLOAT,false,24,12);
+    gl.drawArrays(gl.TRIANGLES,0,pc.gpu.count);
+  }
+  p._mm=mm;
+}
+let t0=performance.now();
+function frame(now){
+  const t=(now-t0)/1000;
+  if(st.play){st.deg=53.5-53.5*Math.cos(t*0.9);$('deg').value=st.deg;refreshUI();}
+  resize();updateCam();
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(bg[0],bg[1],bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(uVP,false,new Float32Array(VP));gl.uniform3fv(uEye,eye);
+  const vis=parts.filter(partVisible);
+  gl.disable(gl.BLEND);gl.depthMask(true);
+  for(const p of vis)if(!(p.board&&st.board))drawPart(p,t);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  for(const p of vis.filter(q=>q.board&&st.board))drawPart(p,t);
+  gl.depthMask(true);
+  // labels and readouts
+  const phi=st.step>=6?phiOf(st.deg):0;$('phiOut').textContent=(phi/D2R).toFixed(1)+' deg'+(st.step<6?'  (rod not fitted yet)':'');
+  for(const p of parts.filter(q=>q.kind===PRINTED)){const d=lbls[p.id];
+    if(!st.labels||!partVisible(p)){d.style.display='none';continue;}
+    const w=apply(p._mm,p.anchor);
+    const ww=VP[3]*w[0]+VP[7]*w[1]+VP[11]*w[2]+VP[15];
+    const x=(VP[0]*w[0]+VP[4]*w[1]+VP[8]*w[2]+VP[12])/ww,y=(VP[1]*w[0]+VP[5]*w[1]+VP[9]*w[2]+VP[13])/ww;
+    d.style.display='block';d.style.left=((x*.5+.5)*canvas.clientWidth)+'px';d.style.top=((1-(y*.5+.5))*canvas.clientHeight)+'px';}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

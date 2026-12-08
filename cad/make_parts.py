@@ -22,6 +22,8 @@ DISC_D = 18.4         # pocket for the stock round disc horn (measure yours, add
 DISC_POCKET = 2.0     # pocket depth
 HORN_T = 5.0          # total thickness
 HORN_CENTER_HOLE = 7.0
+DISC_HOLE_R = 7.0     # radius of the outermost holes of the stock disc horn (measure yours)
+SCREW_HOLE = 2.4      # clearance hole for the M2 screws that lock the extension to the disc
 # connecting rod
 ROD_LEN = 26.9        # hole to hole
 ROD_T = 4.0
@@ -151,10 +153,11 @@ def counter_plate():
 
 def horn_extension():
     """Screws onto the stock round disc horn (disc sits in the pocket on the bed side)."""
-    outline = hull(circle(0, 0, 12, 64) + circle(HORN_LEN, 0, 4.5, 32))
+    outline = hull(circle(0, 0, DISC_D / 2 + 2.0, 64) + circle(HORN_LEN, 0, 4.0, 32))   # 2 mm wall around the pocket
     end = circle(HORN_LEN, 0, HOLE / 2, 32)
     tris = extrude(outline, [circle(0, 0, DISC_D / 2, 64), end], 0, DISC_POCKET, XY)
-    tris += extrude(outline, [circle(0, 0, HORN_CENTER_HOLE / 2, 48), end], DISC_POCKET, HORN_T, XY)
+    screws = [circle(0, sgn * DISC_HOLE_R, SCREW_HOLE / 2, 24) for sgn in (1, -1)]
+    tris += extrude(outline, [circle(0, 0, HORN_CENTER_HOLE / 2, 48), end] + screws, DISC_POCKET, HORN_T, XY)
     return tris
 
 def connecting_rod():
