@@ -1,6 +1,6 @@
 # Laundry Folding Robot
 
-A robotics course project: a robot that folds a shirt using four folding wings (right, left, bottom, top). Each wing is moved by a servo through a crank and connecting-rod linkage and a curved arm. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
+A robotics course project: a robot that folds a shirt using four folding wings (right, left, bottom, top). Each wing is moved by a servo through a crank and connecting-rod linkage and a small bracket under the wing. An **Arduino Uno** runs the sequence as a finite state machine (FSM), and an ultrasonic sensor detects when a shirt has been placed.
 
 > Status: work in progress. The code is written, but the robot has not been built or calibrated yet.
 
@@ -35,10 +35,10 @@ IDLE → DETECTED → FOLD_RIGHT → FOLD_LEFT → FOLD_BOTTOM → FOLD_TOP → 
 
 ## Mechanism
 
-Each servo is mounted flat on the base plate. The servo horn acts as a crank, and a connecting rod links it to a curved arm. The arm is glued to the wing and pivots on a hinge bracket at the table edge, so the wing swings down over the edge to fold the shirt.
+Each servo lies on its side in a printed mount on the base plate, with its shaft parallel to the wing hinge. A printed horn extension acts as a crank, and a connecting rod links it to a small bracket glued and bolted under the wing, so the wing swings about its hinge at the table edge to fold the shirt. The table top sits 48 mm above the base plate; the exact geometry is in `cad/README.md`.
 
 ```
-servo horn (crank) --- connecting rod --- curved arm (glued to wing) --- hinge bracket (table edge)
+servo horn extension (crank) --- connecting rod --- wing bracket (under the wing) --- wing hinge (table edge)
 ```
 
 - The servo angle is not the wing angle. It depends on the crank length and on which horn hole the rod is attached to.
@@ -49,7 +49,7 @@ servo horn (crank) --- connecting rod --- curved arm (glued to wing) --- hinge b
 ## Materials
 
 - **Work surface and wings:** foam board (kapa).
-- **Curved arms:** 3D printed (PETG recommended over PLA), glued to the wings. Give each arm a wide, flat gluing flange so the load is spread over a large area, and reinforce the wing locally where the arm is glued.
+- **Linkage parts:** 3D printed (PETG recommended over PLA): wing brackets with counter plates, horn extensions, connecting rods and servo mounts. STL files and print settings are in `cad/`. The bracket is bolted through the wing to a counter plate so the load is spread over the foam.
 - **Frame, base and hinge brackets:** rigid material (wood, plastic or metal), so screws are never driven directly into foam board.
 
 ## Wiring
@@ -99,6 +99,10 @@ wokwi/
   sketch.ino      Arduino code (FSM)
   diagram.json    Wiring diagram
   libraries.txt   Libraries
+cad/
+  make_parts.py   Generates the STL files for the printed linkage parts
+  *.stl           Printed parts (4 of each)
+  README.md       Print settings, geometry and assembly notes
 visualization/
   robot3d.html    Interactive 3D model of the robot (open in a browser): wings, linkage and servo torque
 README.md
