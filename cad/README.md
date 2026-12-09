@@ -26,3 +26,26 @@ Material: PETG (or PLA), 4 walls, at least 40% infill. All holes are 3.3 mm for 
 - At full fold (servo 107 deg, wing 120 deg) the horn extension clears the table edge by only about 1 mm, so do not command more than 107 deg.
 - Along the hinge direction the order is: servo, horn extension, rod, bracket tab. Bolt the servo, horn and rod first, then glue the bracket so its tab sits flat next to the rod end.
 - The bracket plate sits on the side of the tab away from the rod.
+
+## Choosing other holes (calibration table)
+
+Any horn hole can be combined with any rod hole without reprinting, but the wing-flat servo angle and the stroke change, so set `HOME_ANGLE` and `FOLD_ANGLE` in `wokwi/sketch.ino` from this table (`python linkage_table.py` regenerates it; side-view model, verify on the robot). Mount the disc horn exactly as in the nominal build. A negative HOME means the servo would have to go below 0: remount the disc rotated by one or more splines instead. Change the horn and rod holes together: a short horn with a long rod cannot lie flat. The 38.5 mm horn hole nearly touches the table at full fold, so keep the servo at or below HOME + 107 with it.
+
+| Horn hole (mm) | Rod hole (mm) | HOME (flat) | FOLD (120 deg wing) | Wing at HOME+107 |
+|---|---|---|---|---|
+| 23.5 | 21.9 | -5 | not reached | 72 deg |
+| 23.5 | 26.9 | -20 | not reached | 80 deg |
+| 23.5 | 31.9 | impossible | - | - |
+| 23.5 | 36.9 | impossible | - | - |
+| 28.5 | 21.9 | +4 | not reached | 95 deg |
+| 28.5 | 26.9 | -10 | +115 | 99 deg |
+| 28.5 | 31.9 | impossible | - | - |
+| 28.5 | 36.9 | impossible | - | - |
+| 33.5 | 21.9 | +13 | +118 | 123 deg |
+| 33.5 | 26.9 | +0 | +107 | 120 deg |
+| 33.5 | 31.9 | -13 | +98 | 114 deg |
+| 33.5 | 36.9 | impossible | - | - |
+| 38.5 | 21.9 | +25 | +112 | 157 deg |
+| 38.5 | 26.9 | +11 | +104 | 144 deg |
+| 38.5 | 31.9 | -3 | +96 | 134 deg |
+| 38.5 | 36.9 | -16 | +89 | 124 deg |
