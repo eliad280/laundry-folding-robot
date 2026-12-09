@@ -167,10 +167,11 @@ def horn_extension():
     return tris
 
 def connecting_rod():
-    """One hole at X = 0 (wing end); the servo-horn end has the nominal hole plus the ROD_ADJ spares."""
-    far = ROD_LEN + max(ROD_ADJ)
-    outline = hull(circle(0, 0, ROD_END_R, 48) + circle(far, 0, ROD_END_R, 48))
-    holes = [circle(0, 0, HOLE / 2, 32)] + [circle(ROD_LEN + d, 0, HOLE / 2, 32) for d in (0.0,) + tuple(ROD_ADJ)]
+    """X = 0 is the nominal horn-end hole and X = ROD_LEN the single wing-end hole (bracket).
+    The horn end also has the ROD_ADJ spare holes: a hole at offset d there makes the rod ROD_LEN + d long."""
+    xs = [-d for d in (0.0,) + tuple(ROD_ADJ)]
+    outline = hull(circle(min(xs), 0, ROD_END_R, 48) + circle(ROD_LEN, 0, ROD_END_R, 48))
+    holes = [circle(ROD_LEN, 0, HOLE / 2, 32)] + [circle(x, 0, HOLE / 2, 32) for x in xs]
     return extrude(outline, holes, 0, ROD_T, XY)
 
 def servo_mount():
