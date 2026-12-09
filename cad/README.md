@@ -6,8 +6,8 @@ Print 4 of each part (one set per wing). `python make_parts.py` regenerates the 
 |---|---|---|
 | `wing_bracket.stl` | plate on the bed | Glued and bolted under the wing; the rod pivots in the tab hole |
 | `counter_plate.stl` | flat | On top of the wing over the bracket, so the bolts do not pull through the foam |
-| `horn_extension.stl` | pocket on the bed | Screws onto the stock round disc horn; rod hole 33.5 mm from the shaft |
-| `connecting_rod.stl` | flat | 26.9 mm hole to hole |
+| `horn_extension.stl` | pocket on the bed | Screws onto the stock round disc horn; nominal rod hole 33.5 mm from the shaft, plus spare holes at 28.5 and 23.5 mm (shorter crank = less stroke, more torque margin) |
+| `connecting_rod.stl` | flat | Nominal 26.9 mm hole to hole, plus spare holes at 21.9 and 31.9 mm at the wing end |
 | `servo_mount.stl` | flange on the bed | Holds the MG996R on its side, shaft parallel to the hinge, 26.6 mm above the base plate |
 
 Open `visualization/assembly.html` in a browser to see every part in place, step by step, with an exploded view and the linkage moving (`python build_assembly.py` rebuilds it after a parameter change).
