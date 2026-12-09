@@ -5,13 +5,16 @@ plate_2_three_sets.stl   three more sets (15 parts)
 
 Parts keep the print orientation they have in their own STL files; they are only
 translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart.
-Usage: python make_plates.py
+Usage: python make_plates.py [--horn-up]
 """
 import os
 import struct
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = ["servo_mount", "horn_extension", "connecting_rod", "wing_bracket", "counter_plate"]
+FLIPPED = {"horn_extension"} if "--horn-up" in sys.argv else set()   # --horn-up: pocket facing up, no support needed
+SUFFIX = "_horn_up" if FLIPPED else ""
 GAP = 8.0          # mm between parts
 BED_W = 280.0      # usable width (the CR-10 Smart bed is 300 mm)
 
@@ -43,6 +46,8 @@ def build(sets, filename):
     parts = {}
     for p in PARTS:
         tris = read_stl(os.path.join(HERE, p + ".stl"))
+        if p in FLIPPED:
+            tris = [((n[0], -n[1], -n[2]), [(a, -b, -c) for a, b, c in t]) for n, t in tris]   # 180 deg about X
         lo, hi = bbox(tris)
         parts[p] = (tris, lo, hi)
     items = []                      # one entry per printed part
@@ -65,6 +70,7 @@ def build(sets, filename):
         x += w + GAP
         row_h = max(row_h, d)
     total_y = y + row_h
+    filename = filename.replace(".stl", SUFFIX + ".stl")
     write_stl(os.path.join(HERE, filename), yield_tris, filename)
     print("%s: %d parts, footprint %.0f x %.0f mm" % (filename, len(items), BED_W if y else x - GAP, total_y))
     # overlap check
