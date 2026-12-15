@@ -6,7 +6,8 @@ plate_3_no_mount.stl    four sets of every part except the servo mount (16 parts
 plate_4_no_mount_single_set.stl   one set of every part except the servo mount (4 parts)
 
 Parts keep the print orientation they have in their own STL files; they are only
-translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart. The slots
+translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart
+(BRIM_GAP on the plates meant for a brim). The slots
 are chosen so the whole plate is as close to a square as possible.
 Usage: python make_plates.py [--horn-up]
 """
@@ -19,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = ["servo_mount", "horn_extension", "connecting_rod", "wing_bracket", "counter_plate"]
 FLIPPED = {"horn_extension"} if "--horn-up" in sys.argv else set()   # --horn-up: pocket facing up, no support needed
 SUFFIX = "_horn_up" if FLIPPED else ""
-GAP = 8.0          # mm between parts
+GAP = 8.0          # mm between parts (default)
+BRIM_GAP = 16.0    # mm between parts on plates meant to be printed with a brim
 BED_W = 280.0      # usable width (the CR-10 Smart bed is 300 mm)
 
 
@@ -46,22 +48,22 @@ def write_stl(path, tris, name):
     open(path, "wb").write(out)
 
 
-def shelf(order, sizes, width):
+def shelf(order, sizes, width, gap):
     """Row-by-row packing of (part) names into a strip of the given width."""
     x = y = row_h = max_x = 0.0
     out = []
     for p in order:
         w, d = sizes[p]
         if x + w > width:
-            x, y, row_h = 0.0, y + row_h + GAP, 0.0
+            x, y, row_h = 0.0, y + row_h + gap, 0.0
         out.append((p, x, y))
         max_x = max(max_x, x + w)
-        x += w + GAP
+        x += w + gap
         row_h = max(row_h, d)
     return out, max_x, y + row_h
 
 
-def pack_square(items, sizes):
+def pack_square(items, sizes, gap=GAP):
     """Arrange the parts so the plate footprint is as close to a square as possible
     (smallest longer side, then smallest area). Parts are only moved, never rotated."""
     if len(items) <= 6:
@@ -73,7 +75,7 @@ def pack_square(items, sizes):
     best = None
     for order in orders:
         for width in range(int(max(sizes[p][0] for p in items)), int(BED_W) + 1):
-            layout, w, d = shelf(order, sizes, width)
+            layout, w, d = shelf(order, sizes, width, gap)
             if max(w, d) > BED_W:
                 continue
             score = (max(w, d), w * d)
@@ -84,7 +86,7 @@ def pack_square(items, sizes):
     return best[1], best[2], best[3]
 
 
-def build(sets, filename, names=PARTS):
+def build(sets, filename, names=PARTS, gap=GAP):
     parts = {}
     for p in names:
         tris = read_stl(os.path.join(HERE, p + ".stl"))
@@ -97,7 +99,7 @@ def build(sets, filename, names=PARTS):
         for p in names:
             items.append(p)
     sizes = {p: (parts[p][2][0] - parts[p][1][0], parts[p][2][1] - parts[p][1][1]) for p in names}
-    layout, total_x, total_y = pack_square(items, sizes)
+    layout, total_x, total_y = pack_square(items, sizes, gap)
     placed = []
     for p, x, y in layout:
         tris, lo, hi = parts[p]
@@ -122,4 +124,4 @@ for sets, fn, names in ((1, "plate_1_single_set.stl", PARTS), (3, "plate_2_three
                         (4, "plate_3_no_mount.stl", NO_MOUNT),
                         (1, "plate_4_no_mount_single_set.stl", NO_MOUNT)):
     yield_tris = []
-    build(sets, fn, names)
+    build(sets, fn, names, BRIM_GAP if fn.startswith("plate_4") else GAP)
