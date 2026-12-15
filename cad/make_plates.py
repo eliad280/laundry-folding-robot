@@ -4,9 +4,11 @@ plate_1_single_set.stl   one set of 5 parts (test print)
 plate_2_three_sets.stl   three more sets (15 parts)
 
 Parts keep the print orientation they have in their own STL files; they are only
-translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart.
+translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart. The slots
+are chosen so the whole plate is as close to a square as possible.
 Usage: python make_plates.py [--horn-up]
 """
+import itertools
 import os
 import struct
 import sys
@@ -42,6 +44,44 @@ def write_stl(path, tris, name):
     open(path, "wb").write(out)
 
 
+def shelf(order, sizes, width):
+    """Row-by-row packing of (part) names into a strip of the given width."""
+    x = y = row_h = max_x = 0.0
+    out = []
+    for p in order:
+        w, d = sizes[p]
+        if x + w > width:
+            x, y, row_h = 0.0, y + row_h + GAP, 0.0
+        out.append((p, x, y))
+        max_x = max(max_x, x + w)
+        x += w + GAP
+        row_h = max(row_h, d)
+    return out, max_x, y + row_h
+
+
+def pack_square(items, sizes):
+    """Arrange the parts so the plate footprint is as close to a square as possible
+    (smallest longer side, then smallest area). Parts are only moved, never rotated."""
+    if len(items) <= 6:
+        orders = set(itertools.permutations(items))      # small plates: try every order
+    else:
+        orders = [sorted(items, key=lambda p: -sizes[p][1]),
+                  sorted(items, key=lambda p: -sizes[p][0]),
+                  sorted(items, key=lambda p: -sizes[p][0] * sizes[p][1])]
+    best = None
+    for order in orders:
+        for width in range(int(max(sizes[p][0] for p in items)), int(BED_W) + 1):
+            layout, w, d = shelf(order, sizes, width)
+            if max(w, d) > BED_W:
+                continue
+            score = (max(w, d), w * d)
+            if best is None or score < best[0]:
+                best = (score, layout, w, d)
+    if best is None:
+        raise SystemExit("parts do not fit on the bed")
+    return best[1], best[2], best[3]
+
+
 def build(sets, filename):
     parts = {}
     for p in PARTS:
@@ -54,25 +94,19 @@ def build(sets, filename):
     for _ in range(sets):
         for p in PARTS:
             items.append(p)
-    # shelf packing, tallest footprint first
-    items.sort(key=lambda p: -(parts[p][2][1] - parts[p][1][1]))
-    x = y = row_h = 0.0
+    sizes = {p: (parts[p][2][0] - parts[p][1][0], parts[p][2][1] - parts[p][1][1]) for p in PARTS}
+    layout, total_x, total_y = pack_square(items, sizes)
     placed = []
-    for p in items:
+    for p, x, y in layout:
         tris, lo, hi = parts[p]
-        w, d = hi[0] - lo[0], hi[1] - lo[1]
-        if x + w > BED_W:
-            x, y, row_h = 0.0, y + row_h + GAP, 0.0
+        w, d = sizes[p]
         dx, dy, dz = x - lo[0], y - lo[1], -lo[2]
         placed.append((p, x, y, w, d))
         out_t = [(n, [(a + dx, b + dy, c + dz) for a, b, c in t]) for n, t in tris]
         yield_tris.extend(out_t)
-        x += w + GAP
-        row_h = max(row_h, d)
-    total_y = y + row_h
     filename = filename.replace(".stl", SUFFIX + ".stl")
     write_stl(os.path.join(HERE, filename), yield_tris, filename)
-    print("%s: %d parts, footprint %.0f x %.0f mm" % (filename, len(items), BED_W if y else x - GAP, total_y))
+    print("%s: %d parts, footprint %.0f x %.0f mm" % (filename, len(items), total_x, total_y))
     # overlap check
     for i in range(len(placed)):
         for j in range(i + 1, len(placed)):
