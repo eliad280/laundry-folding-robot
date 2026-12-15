@@ -2,6 +2,7 @@
 
 plate_1_single_set.stl   one set of 5 parts (test print)
 plate_2_three_sets.stl   three more sets (15 parts)
+plate_3_no_mount.stl    four sets of every part except the servo mount (16 parts)
 
 Parts keep the print orientation they have in their own STL files; they are only
 translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart. The slots
@@ -63,7 +64,7 @@ def pack_square(items, sizes):
     """Arrange the parts so the plate footprint is as close to a square as possible
     (smallest longer side, then smallest area). Parts are only moved, never rotated."""
     if len(items) <= 6:
-        orders = set(itertools.permutations(items))      # small plates: try every order
+        orders = sorted(set(itertools.permutations(items)))      # small plates: try every order (sorted: reproducible)
     else:
         orders = [sorted(items, key=lambda p: -sizes[p][1]),
                   sorted(items, key=lambda p: -sizes[p][0]),
@@ -82,9 +83,9 @@ def pack_square(items, sizes):
     return best[1], best[2], best[3]
 
 
-def build(sets, filename):
+def build(sets, filename, names=PARTS):
     parts = {}
-    for p in PARTS:
+    for p in names:
         tris = read_stl(os.path.join(HERE, p + ".stl"))
         if p in FLIPPED:
             tris = [((n[0], -n[1], -n[2]), [(a, -b, -c) for a, b, c in t]) for n, t in tris]   # 180 deg about X
@@ -92,9 +93,9 @@ def build(sets, filename):
         parts[p] = (tris, lo, hi)
     items = []                      # one entry per printed part
     for _ in range(sets):
-        for p in PARTS:
+        for p in names:
             items.append(p)
-    sizes = {p: (parts[p][2][0] - parts[p][1][0], parts[p][2][1] - parts[p][1][1]) for p in PARTS}
+    sizes = {p: (parts[p][2][0] - parts[p][1][0], parts[p][2][1] - parts[p][1][1]) for p in names}
     layout, total_x, total_y = pack_square(items, sizes)
     placed = []
     for p, x, y in layout:
@@ -115,6 +116,8 @@ def build(sets, filename):
                 raise SystemExit("overlap: %s / %s" % (a[0], b[0]))
 
 
-for sets, fn in ((1, "plate_1_single_set.stl"), (3, "plate_2_three_sets.stl")):
+NO_MOUNT = [p for p in PARTS if p != "servo_mount"]
+for sets, fn, names in ((1, "plate_1_single_set.stl", PARTS), (3, "plate_2_three_sets.stl", PARTS),
+                        (4, "plate_3_no_mount.stl", NO_MOUNT)):
     yield_tris = []
-    build(sets, fn)
+    build(sets, fn, names)
