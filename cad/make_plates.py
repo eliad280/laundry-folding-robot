@@ -21,7 +21,7 @@ PARTS = ["servo_mount", "horn_extension", "connecting_rod", "wing_bracket", "cou
 FLIPPED = {"horn_extension"} if "--horn-up" in sys.argv else set()   # --horn-up: pocket facing up, no support needed
 SUFFIX = "_horn_up" if FLIPPED else ""
 GAP = 8.0          # mm between parts (default)
-BRIM_GAP = 16.0    # mm between parts on plates meant to be printed with a brim
+BRIM_GAP = 24.0    # mm between parts on plates meant to be printed with a brim
 BED_W = 280.0      # usable width (the CR-10 Smart bed is 300 mm)
 
 
