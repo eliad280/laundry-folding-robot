@@ -129,7 +129,7 @@ const STEPS=[
  {t:'Base plate and servo mount',x:'Screw the servo mount to the base plate through the four flange holes (3.6 mm). The wall of the mount faces the table; its opening is open at the top.'},
  {t:'Servo into the mount',x:'Push the MG996R through the opening from the front so the body passes through the wall and the mounting tabs rest on the front face. Bolt the tabs with four M3 x 16 bolts, nuts behind the wall. The shaft ends up 26.6 mm above the base, parallel to the wing hinge.'},
  {t:'Stock disc horn',x:'Fit the round disc horn from the servo kit on the output spline. Rotate the servo to its 0 position first and point the disc holes so the extension will aim toward the wing, 36 deg below horizontal.'},
- {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 6 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw through the 7 mm hole.'},
+ {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 6 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw; the disc hub passes through the 9.2 mm hole.'},
  {t:'Wing bracket and counter plate',x:'Glue the bracket plate under the wing (rod hole 26.7 mm from the hinge), put the counter plate on top, and pass two M3 x 16 bolts through all layers with nuts under the bracket. The counter plate keeps the bolts from pulling through the foam.'},
  {t:'Connecting rod',x:'Fit the rod between the bracket tab and the horn extension with two M3 x 14 bolts and lock nuts. Do not over-tighten: both joints must rotate freely. From here the servo drives the wing.'},
  {t:'Finished - test the motion',x:'Move the servo from 0 to 107 deg: the wing goes from flat to about 120 deg. Check that nothing touches at full fold (about 1 mm to the table edge), then set FOLD_ANGLE in the sketch.'}
@@ -186,7 +186,7 @@ add({id:'horn',name:'Horn extension',kind:PRINTED,color:COL.horn,alpha:1,step:4,
   info:'Printed. The pocket on the servo side takes the disc horn. The far hole is 33.5 mm from the shaft and carries the rod. This is the crank of the four-bar linkage.',
   pieces:[{geom:'horn_extension',m:mul(Tm(0,0,-17),Bs([1,0,0],[0,-1,0],[0,0,-1]))}],model:()=>hornM()});
 add({id:'cscrew',name:'Horn centre screw',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-98],
-  info:'The stock screw that clamps the disc on the spline; its head sits inside the 7 mm hole of the extension.',
+  info:'The stock screw that clamps the disc on the spline; the disc hub (8.75 mm) passes through the 9.2 mm hole of the extension.',
   pieces:[{geom:cyl(2.9,-21.4,-19,16)},{geom:cyl(1.5,-19,-12,10)}],model:()=>hornM()});
 add({id:'hscrews',name:'Horn screws M2 x 6 (x2)',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-100],
   info:'Lock the extension to the disc so torque is transmitted. Check where the outermost holes of your disc are and set DISC_HOLE_R in make_parts.py if they differ from 7 mm.',

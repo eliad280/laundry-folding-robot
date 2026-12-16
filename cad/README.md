@@ -22,7 +22,7 @@ Material: PETG (or PLA), 4 walls, at least 40% infill. All holes are 3.3 mm for 
 
 ## Assembly notes
 
-- Measure the stock disc horn diameter and set `DISC_D` (+0.4 mm) before printing the horn extension, and check that the outermost holes of the disc are 7 mm from its centre (`DISC_HOLE_R`). Put the disc in the pocket and lock the extension to it with two M2 x 6 self-tapping screws through the 2.4 mm holes; without them the pocket only centres the disc and no torque is transmitted. The stock centre screw then goes through the 7 mm hole.
+- Measure the stock disc horn diameter and set `DISC_D` (+0.4 mm; measured disc 20.57 mm, pocket 21.0 mm) before printing the horn extension, and check that the outermost holes of the disc are 7 mm from its centre (`DISC_HOLE_R`). Put the disc in the pocket and lock the extension to it with two M2 x 6 self-tapping screws through the 2.4 mm holes; without them the pocket only centres the disc and no torque is transmitted. The hub of the disc passes through the 9.2 mm centre hole (hub measured 8.75 mm), and the stock centre screw goes through the hub.
 - At full fold (servo 107 deg, wing 120 deg) the horn extension clears the table edge by only about 1 mm, so do not command more than 107 deg.
 - Along the hinge direction the order is: servo, horn extension, rod, bracket tab. Bolt the servo, horn and rod first, then glue the bracket so its tab sits flat next to the rod end.
 - The bracket plate sits on the side of the tab away from the rod.

@@ -18,14 +18,14 @@ BR_PLATE_T = 2.0
 BR_TAB_T = 5.0        # tab thickness along the hinge direction
 # servo horn extension
 HORN_LEN = 33.5       # shaft centre to rod hole
-DISC_D = 18.4         # pocket for the stock round disc horn (measure yours, add ~0.4 mm)
+DISC_D = 21.0         # pocket for the stock round disc horn (measured 20.57 mm, +0.43 mm)
 DISC_POCKET = 2.0     # pocket depth
 HORN_T = 5.0          # total thickness
 # Extra rod holes on the horn extension, as offsets from HORN_LEN (negative = shorter crank).
 # The +5 hole is longer than nominal: at full fold the nominal horn clears the table by only
 # about 1 mm, so use it only with a reduced maximum servo angle.
 HORN_EXTRA = (-5.0, -10.0, 5.0)
-HORN_CENTER_HOLE = 7.0
+HORN_CENTER_HOLE = 9.2   # hole for the disc hub that screws onto the servo (measured 8.75 mm, +0.45 mm)
 DISC_HOLE_R = 7.0     # radius of the outermost holes of the stock disc horn (measure yours)
 SCREW_HOLE = 2.4      # clearance hole for the M2 screws that lock the extension to the disc
 # connecting rod
