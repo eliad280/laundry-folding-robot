@@ -22,9 +22,8 @@ DISC_D = 21.0         # pocket for the stock round disc horn (measured 20.57 mm,
 DISC_POCKET = 2.4     # pocket depth (measured disc thickness 2.28 mm, +0.12 mm)
 HORN_T = 5.0          # total thickness
 # Extra rod holes on the horn extension, as offsets from HORN_LEN (negative = shorter crank).
-# The +5 hole is longer than nominal: at full fold the nominal horn clears the table by only
-# about 1 mm, so use it only with a reduced maximum servo angle.
-HORN_EXTRA = (-5.0, -10.0, 5.0)
+# Keep the offsets at zero or below: a hole past HORN_LEN makes the tip reach the base plate.
+HORN_EXTRA = (-5.0,)
 HORN_CENTER_HOLE = 9.2   # hole for the disc hub that screws onto the servo (measured 8.75 mm, +0.45 mm)
 DISC_HOLE_R = 7.0     # radius of the outermost holes of the stock disc horn (measure yours)
 SCREW_HOLE = 2.4      # clearance hole for the M2 screws that lock the extension to the disc
@@ -32,7 +31,7 @@ SCREW_HOLE = 2.4      # clearance hole for the M2 screws that lock the extension
 ROD_LEN = 26.9        # hole to hole
 ROD_T = 4.0
 ROD_END_R = 4.0
-ROD_ADJ = (-5.0, 5.0, 10.0)  # extra holes at the servo-horn end, as offsets from ROD_LEN
+ROD_ADJ = (-5.0,)  # extra holes at the servo-horn end, as offsets from ROD_LEN
 # servo mount (MG996R lying on its side, shaft parallel to the hinge)
 SHAFT_H = 26.6        # shaft height above the base plate
 SERVO_L, SERVO_W = 41.0, 20.6        # opening for the body (40.3 x 20 + clearance)
@@ -158,7 +157,7 @@ def counter_plate():
 
 def horn_extension():
     """Screws onto the stock round disc horn (disc sits in the pocket on the bed side)."""
-    outline = hull(circle(0, 0, DISC_D / 2 + 2.0, 64) + circle(HORN_LEN + max(HORN_EXTRA), 0, 4.0, 32))   # 2 mm wall around the pocket
+    outline = hull(circle(0, 0, DISC_D / 2 + 2.0, 64) + circle(HORN_LEN + max((0.0,) + tuple(HORN_EXTRA)), 0, 4.0, 32))   # 2 mm wall around the pocket
     # nominal rod hole plus the shorter-crank options; they are all inside the outline
     ends = [circle(HORN_LEN + d, 0, HOLE / 2, 32) for d in (0.0,) + tuple(HORN_EXTRA)]
     tris = extrude(outline, [circle(0, 0, DISC_D / 2, 64)] + ends, 0, DISC_POCKET, XY)
