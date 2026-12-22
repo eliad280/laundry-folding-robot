@@ -131,7 +131,7 @@ const STEPS=[
  {t:'Stock disc horn',x:'Fit the round disc horn from the servo kit on the output spline. Rotate the servo to its 0 position first and point the disc holes so the extension will aim toward the wing, 36 deg below horizontal.'},
  {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 5 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw; the disc hub passes through the 9.2 mm hole.'},
  {t:'Wing bracket and counter plate',x:'Glue the bracket plate under the wing (rod hole 26.7 mm from the hinge), put the counter plate on top, and pass two M3 x 16 button head bolts through all layers with nuts under the bracket. The counter plate keeps the bolts from pulling through the foam.'},
- {t:'Connecting rod',x:'Fit the rod between the bracket tab and the horn extension with two M3 x 14 bolts and lock nuts. Do not over-tighten: both joints must rotate freely. From here the servo drives the wing.'},
+ {t:'Connecting rod',x:'Fit the rod between the bracket tab and the horn extension with two M3 x 16 button head bolts and lock nuts. Do not over-tighten: both joints must rotate freely. From here the servo drives the wing.'},
  {t:'Finished - test the motion',x:'Move the servo from 0 to 107 deg: the wing goes from flat to about 120 deg. Check that nothing touches at full fold (about 1 mm to the table edge), then set FOLD_ANGLE in the sketch.'}
 ];
 
@@ -198,7 +198,7 @@ add({id:'rod',name:'Connecting rod',kind:PRINTED,color:COL.rod,alpha:1,step:6,ex
   info:'Printed. 26.9 mm between the holes. Lies outside the horn extension and the bracket tab, so it never rubs on the servo or the plate.',
   pieces:[{geom:'connecting_rod',m:Tm(0,0,-26)}],model:()=>{const r=rodState();return mul(Tm(r.F[0],r.F[1],0),Rz(r.ang));}});
 add({id:'rbolt1',name:'Rod bolt at the horn tip',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,-148],
-  info:'M3 x 14 bolt with the head on the outside and a lock nut on the servo side. Use a nylon lock nut, snug but free to turn.',
+  info:'M3 x 16 button head bolt with the head on the outside and a lock nut on the servo side. Use a nylon lock nut, snug but free to turn.',
   pieces:[{geom:cyl(1.5,-28.4,-14.6,10)},{geom:cyl(2.75,-28.4,-26,14)}],model:()=>{const r=rodState();return Tm(r.F[0],r.F[1],0);}});
 add({id:'rnut1',name:'Rod nut at the horn tip',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,30],
   info:'M3 lock nut on the servo side of the extension.',pieces:[{geom:cyl(3.2,-17,-14.6,6)}],model:()=>{const r=rodState();return Tm(r.F[0],r.F[1],0);}});
@@ -222,7 +222,7 @@ add({id:'counter',name:'Counter plate',kind:PRINTED,color:COL.counter,alpha:1,st
   pieces:[20.5,37.5].map(X=>({geom:cyl(3.2,-12.4,-10,6),m:mul(Tm(X,0,-11),fix)})),model:wingM});
 }
 add({id:'rbolt2',name:'Rod bolt at the bracket',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,30],
-  info:'M3 x 14 bolt through the bracket tab and the rod; head on the servo side.',
+  info:'M3 x 16 button head bolt through the bracket tab and the rod; head on the servo side.',
   pieces:[{geom:cyl(1.5,-28.4,-14.6,10),m:Tm(P0[0],P0[1],0)},{geom:cyl(2.75,-17,-14.6,14),m:Tm(P0[0],P0[1],0)}],model:wingM});
 add({id:'rnut2',name:'Rod nut at the bracket',kind:HW,color:COL.metal,alpha:1,step:6,ex:[0,0,-148],
   info:'M3 lock nut on the outside of the rod.',pieces:[{geom:cyl(3.2,-28.4,-26,6),m:Tm(P0[0],P0[1],0)}],model:wingM});
