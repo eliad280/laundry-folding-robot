@@ -127,10 +127,10 @@ const st={deg:0,expl:0,step:7,labels:true,board:true,hw:true,hover:null,sel:null
 const NSTEP=7;
 const STEPS=[
  {t:'Base plate and servo mount',x:'Screw the servo mount to the base plate through the four flange holes (3.6 mm). The wall of the mount faces the table; its opening is open at the top.'},
- {t:'Servo into the mount',x:'Push the MG996R through the opening from the front so the body passes through the wall and the mounting tabs rest on the front face. Bolt the tabs with four M3 x 16 bolts, nuts behind the wall. The shaft ends up 26.6 mm above the base, parallel to the wing hinge.'},
+ {t:'Servo into the mount',x:'Push the MG996R through the opening from the front so the body passes through the wall and the mounting tabs rest on the front face. Bolt the tabs with four M3 x 16 button head bolts, nuts behind the wall. The shaft ends up 26.6 mm above the base, parallel to the wing hinge.'},
  {t:'Stock disc horn',x:'Fit the round disc horn from the servo kit on the output spline. Rotate the servo to its 0 position first and point the disc holes so the extension will aim toward the wing, 36 deg below horizontal.'},
- {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 6 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw; the disc hub passes through the 9.2 mm hole.'},
- {t:'Wing bracket and counter plate',x:'Glue the bracket plate under the wing (rod hole 26.7 mm from the hinge), put the counter plate on top, and pass two M3 x 16 bolts through all layers with nuts under the bracket. The counter plate keeps the bolts from pulling through the foam.'},
+ {t:'Horn extension',x:'Put the extension over the disc: the disc sits in the round pocket. Lock them with two M2 x 5 self-tapping screws through the 2.4 mm holes into the outermost disc holes, then tighten the stock centre screw; the disc hub passes through the 9.2 mm hole.'},
+ {t:'Wing bracket and counter plate',x:'Glue the bracket plate under the wing (rod hole 26.7 mm from the hinge), put the counter plate on top, and pass two M3 x 16 button head bolts through all layers with nuts under the bracket. The counter plate keeps the bolts from pulling through the foam.'},
  {t:'Connecting rod',x:'Fit the rod between the bracket tab and the horn extension with two M3 x 14 bolts and lock nuts. Do not over-tighten: both joints must rotate freely. From here the servo drives the wing.'},
  {t:'Finished - test the motion',x:'Move the servo from 0 to 107 deg: the wing goes from flat to about 120 deg. Check that nothing touches at full fold (about 1 mm to the table edge), then set FOLD_ANGLE in the sketch.'}
 ];
@@ -172,7 +172,7 @@ add({id:'mount',name:'Servo mount',kind:PRINTED,color:COL.mount,alpha:1,step:1,e
  for(const X of [-24.75,24.75])for(const dy of [-5,5]){const m=Tm(bx+X,yc+dy,0);
   pb.push({geom:cyl(1.5,-7.5,2.4,10),m},{geom:cyl(2.75,-9.5,-7.5,14),m});
   pn.push({geom:cyl(3.2,0,2.4,6),m});}
- add({id:'sbolts',name:'Servo bolts M3 x 16 (x4)',kind:HW,color:COL.metal,alpha:1,step:2,ex:[0,0,-62],
+ add({id:'sbolts',name:'Servo bolts M3 x 16 button head (x4)',kind:HW,color:COL.metal,alpha:1,step:2,ex:[0,0,-62],
   info:'Pass through the servo tabs and the mount wall.',pieces:pb,model:()=>I4()});
  add({id:'snuts',name:'Servo nuts M3 (x4)',kind:HW,color:COL.metal,alpha:1,step:2,ex:[0,0,26],
   info:'On the back of the wall, outside the servo opening.',pieces:pn,model:()=>I4()});
@@ -188,7 +188,7 @@ add({id:'horn',name:'Horn extension',kind:PRINTED,color:COL.horn,alpha:1,step:4,
 add({id:'cscrew',name:'Horn centre screw',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-98],
   info:'The stock screw that clamps the disc on the spline; the disc hub (8.75 mm) passes through the 9.2 mm hole of the extension.',
   pieces:[{geom:cyl(2.9,-21.4,-19,16)},{geom:cyl(1.5,-19,-12,10)}],model:()=>hornM()});
-add({id:'hscrews',name:'Horn screws M2 x 6 (x2)',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-100],
+add({id:'hscrews',name:'Horn screws M2 x 5 (x2)',kind:HW,color:COL.metal,alpha:1,step:4,ex:[0,0,-100],
   info:'Lock the extension to the disc so torque is transmitted. Check where the outermost holes of your disc are and set DISC_HOLE_R in make_parts.py if they differ from 7 mm.',
   pieces:[1,-1].flatMap(s=>[{geom:cyl(1.0,-22,-16,8),m:Tm(0,s*PRM.DISC_HOLE_R,0)},{geom:cyl(1.9,-23.2,-22,12),m:Tm(0,s*PRM.DISC_HOLE_R,0)}]),model:()=>hornM()});
 // rod
@@ -214,7 +214,7 @@ add({id:'counter',name:'Counter plate',kind:PRINTED,color:COL.counter,alpha:1,st
   info:'Printed. Sits on top of the wing so the two bolts clamp the foam between two stiff plates instead of crushing it.',
   pieces:[{geom:'counter_plate',m:mul(Tm(17,2,-22),Bs([1,0,0],[0,0,1],[0,-1,0]))}],model:wingM});
 { const fix=Rx(-Math.PI/2);   // local z -> +y, so the cylinders stand upright
- add({id:'bbolts',name:'Bracket bolts M3 x 16 (x2)',kind:HW,color:COL.metal,alpha:1,step:5,ex:[0,62,0],
+ add({id:'bbolts',name:'Bracket bolts M3 x 16 button head (x2)',kind:HW,color:COL.metal,alpha:1,step:5,ex:[0,62,0],
   info:'Through the counter plate, the wing and the bracket plate.',
   pieces:[20.5,37.5].flatMap(X=>[{geom:cyl(1.5,-12.4,2,10),m:mul(Tm(X,0,-11),fix)},{geom:cyl(2.75,2,4,14),m:mul(Tm(X,0,-11),fix)}]),model:wingM});
  add({id:'bnuts',name:'Bracket nuts M3 (x2)',kind:HW,color:COL.metal,alpha:1,step:5,ex:[0,-66,0],
