@@ -4,6 +4,7 @@ plate_1_single_set.stl   one set of 5 parts (test print)
 plate_2_three_sets.stl   three more sets (15 parts)
 plate_3_no_mount.stl    four sets of every part except the servo mount (16 parts)
 plate_4_no_mount_single_set.stl   one set of every part except the servo mount (4 parts)
+plate_5_horn_and_rod.stl   one horn extension and one connecting rod (2 parts)
 
 Parts keep the print orientation they have in their own STL files; they are only
 translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart
@@ -122,6 +123,7 @@ def build(sets, filename, names=PARTS, gap=GAP):
 NO_MOUNT = [p for p in PARTS if p != "servo_mount"]
 for sets, fn, names in ((1, "plate_1_single_set.stl", PARTS), (3, "plate_2_three_sets.stl", PARTS),
                         (4, "plate_3_no_mount.stl", NO_MOUNT),
-                        (1, "plate_4_no_mount_single_set.stl", NO_MOUNT)):
+                        (1, "plate_4_no_mount_single_set.stl", NO_MOUNT),
+                        (1, "plate_5_horn_and_rod.stl", ["horn_extension", "connecting_rod"])):
     yield_tris = []
-    build(sets, fn, names, BRIM_GAP if fn.startswith("plate_4") else GAP)
+    build(sets, fn, names, BRIM_GAP if fn.startswith(("plate_4", "plate_5")) else GAP)
