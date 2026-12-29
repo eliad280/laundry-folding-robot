@@ -5,7 +5,7 @@ plate_2_three_sets.stl   three more sets (15 parts)
 plate_3_no_mount.stl    four sets of every part except the servo mount (16 parts)
 plate_4_no_mount_single_set.stl   one set of every part except the servo mount (4 parts)
 plate_5_horn_and_rod.stl   one horn extension and one connecting rod (2 parts)
-plate_6_three_mounts.stl   three servo mounts (3 parts, brim spacing)
+plate_6_three_mounts.stl   three servo mounts in two columns, 2 + 1 (32 mm apart)
 
 Parts keep the print orientation they have in their own STL files; they are only
 translated so that each sits on the bed (z = 0) in its own slot, GAP mm apart
@@ -24,6 +24,7 @@ FLIPPED = {"horn_extension"} if "--horn-up" in sys.argv else set()   # --horn-up
 SUFFIX = "_horn_up" if FLIPPED else ""
 GAP = 8.0          # mm between parts (default)
 BRIM_GAP = 24.0    # mm between parts on plates meant to be printed with a brim
+MOUNT_GAP = 32.0   # mm between the servo mounts on plate_6 (brim)
 BED_W = 280.0      # usable width (the CR-10 Smart bed is 300 mm)
 
 
@@ -88,7 +89,7 @@ def pack_square(items, sizes, gap=GAP):
     return best[1], best[2], best[3]
 
 
-def build(sets, filename, names=PARTS, gap=GAP):
+def build(sets, filename, names=PARTS, gap=GAP, columns=None):
     parts = {}
     for p in names:
         tris = read_stl(os.path.join(HERE, p + ".stl"))
@@ -101,7 +102,11 @@ def build(sets, filename, names=PARTS, gap=GAP):
         for p in names:
             items.append(p)
     sizes = {p: (parts[p][2][0] - parts[p][1][0], parts[p][2][1] - parts[p][1][1]) for p in names}
-    layout, total_x, total_y = pack_square(items, sizes, gap)
+    if columns:                     # fixed number of columns instead of the squarest layout
+        width = columns * max(w for w, _ in sizes.values()) + (columns - 1) * gap
+        layout, total_x, total_y = shelf(items, sizes, width, gap)
+    else:
+        layout, total_x, total_y = pack_square(items, sizes, gap)
     placed = []
     for p, x, y in layout:
         tris, lo, hi = parts[p]
@@ -130,4 +135,7 @@ for sets, fn, names in ((1, "plate_1_single_set.stl", PARTS), (3, "plate_2_three
     if FLIPPED and not FLIPPED & set(names):
         continue          # nothing to flip: the normal plate is the only variant
     yield_tris = []
-    build(sets, fn, names, BRIM_GAP if fn.startswith(("plate_4", "plate_5", "plate_6")) else GAP)
+    if fn.startswith("plate_6"):
+        build(sets, fn, names, MOUNT_GAP, columns=2)
+        continue
+    build(sets, fn, names, BRIM_GAP if fn.startswith(("plate_4", "plate_5")) else GAP)
