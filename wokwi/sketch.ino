@@ -41,15 +41,20 @@ unsigned long detectStart = 0;
 const int NUM_WINGS = 4;
 int curAngle[NUM_WINGS] = {HOME_ANGLE, HOME_ANGLE, HOME_ANGLE, HOME_ANGLE};   // 0=R 1=L 2=B 3=T
 
+// Servo direction per channel (0=R 1=L 2=B 3=T). true = the servo turns the other way.
+const bool SERVO_REVERSED[NUM_WINGS] = {true, true, true, true};
+const int  REVERSED_HOME = 170;   // servo position of a flat wing when reversed (kept off the end stop)
+
 // ---------- Low level ----------
 void writeAngle(int ch, int angle) {
+  int out = SERVO_REVERSED[ch] ? REVERSED_HOME - angle : angle;
 #if USE_PCA9685
-  pwm.setPWM(ch, 0, map(angle, 0, 180, SERVO_MIN, SERVO_MAX));
+  pwm.setPWM(ch, 0, map(out, 0, 180, SERVO_MIN, SERVO_MAX));
 #else
-  if (ch == 0) servoRight.write(angle);
-  else if (ch == 1) servoLeft.write(angle);
-  else if (ch == 2) servoBottom.write(angle);
-  else servoTop.write(angle);
+  if (ch == 0) servoRight.write(out);
+  else if (ch == 1) servoLeft.write(out);
+  else if (ch == 2) servoBottom.write(out);
+  else servoTop.write(out);
 #endif
   curAngle[ch] = angle;
 }
