@@ -1,0 +1,9 @@
+partdown 2
+part "Base plate" {
+  material "Plywood" (density: 0.0006 g/mm3)
+  color "#b98e5a"
+  made by saw
+  sketch plan on xy { r = rect(1040, 1040, center: [0, 10]) }
+  board = extrude(plan, 10, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

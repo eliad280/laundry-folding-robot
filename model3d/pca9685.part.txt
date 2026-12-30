@@ -1,0 +1,14 @@
+partdown 2
+part "PCA9685 servo driver" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#1f4fa0"
+  bought
+  // rough: board with header row and power terminal.
+  sketch plan on xy { r = rect(62.5, 25.4) }
+  pcb = extrude(plan, 1.6)
+  sketch top_plan on pcb.top { h = rect(54, 7.5, center: [0, -8])
+    t = rect(10, 8, center: [0, 7])
+    outline = h + t }
+  headers = extrude(top_plan, 9)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

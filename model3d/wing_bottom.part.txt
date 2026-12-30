@@ -1,0 +1,20 @@
+partdown 2
+part "Bottom wing" {
+  material "Foam board" (density: 0.000086 g/mm3)
+  made by cut
+  color "#dcd4bd"
+  param length: length = 300 in 150..400 "Length from hinge"
+  param width: length = 924 in 200..1000 "Width along hinge"
+  // 8 mm kapa; the top face is level with the table.
+  sketch plan on xy { r = rect(length, width, center: [length / 2, 0]) }
+  panel = extrude(plan, 8, down: true)
+  // Two bolts clamp the bracket and counter plate.
+  bolt_holes = hole(panel.top, at: [[20.5, 11], [37.5, 11]], d: 3.3)
+  frame hinge = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame bracket = place(origin: [0, 22, -8], z: [0, 0, -1], x: [1, 0, 0])
+  frame counter = place(origin: [17, 22, 2], z: [0, 0, -1], x: [1, 0, 0])
+  frame b0 = place(origin: [20.5, 11, 2], z: [0, 0, -1], x: [1, 0, 0])
+  frame b1 = place(origin: [37.5, 11, 2], z: [0, 0, -1], x: [1, 0, 0])
+  frame n0 = place(origin: [20.5, 11, -12.4], z: [0, 0, 1], x: [1, 0, 0])
+  frame n1 = place(origin: [37.5, 11, -12.4], z: [0, 0, 1], x: [1, 0, 0])
+}

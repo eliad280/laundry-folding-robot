@@ -1,0 +1,113 @@
+{
+ "title": "Check torque",
+ "about": "Estimated servo load on each wing",
+ "show": "model",
+ "format": "2.118",
+ "headline": "Peak {max(baseb, max(baser, baset)) * kmax as torque}",
+ "note": "Estimate. Aim below 0.5 N·m; MG996R stalls near 1 N·m.",
+ "look": "home",
+ "let": {
+  "cxa": "6 + 33.5 * cos(-36.09 + fold_bottom - 0.5)",
+  "cya": "-21.4 + 33.5 * sin(-36.09 + fold_bottom - 0.5)",
+  "da": "sqrt(cxa^2 + cya^2)",
+  "phia": "atan2(cya, cxa) + acos((937.890 + da^2 - 723.610) / (61.2500 * da)) - (-29.3272)",
+  "cxb": "6 + 33.5 * cos(-36.09 + fold_bottom + 0.5)",
+  "cyb": "-21.4 + 33.5 * sin(-36.09 + fold_bottom + 0.5)",
+  "db": "sqrt(cxb^2 + cyb^2)",
+  "phib": "atan2(cyb, cxb) + acos((937.890 + db^2 - 723.610) / (61.2500 * db)) - (-29.3272)",
+  "cxm": "6 + 33.5 * cos(-36.09 + fold_bottom)",
+  "cym": "-21.4 + 33.5 * sin(-36.09 + fold_bottom)",
+  "dm": "sqrt(cxm^2 + cym^2)",
+  "phim": "atan2(cym, cxm) + acos((937.890 + dm^2 - 723.610) / (61.2500 * dm)) - (-29.3272)",
+  "k": "(phib - phia) * cos(phim)",
+  "kmax": "0.9839",
+  "limit": "0.5 N·m",
+  "baser": "(wing_r.grams + cloth) * newtons_per_gram * wing_r.length / 2 / eff",
+  "baseb": "(wing_b.grams + cloth) * newtons_per_gram * wing_b.length / 2 / eff",
+  "baset": "(wing_t.grams + cloth) * newtons_per_gram * wing_t.length / 2 / eff",
+  "eff": "0.8"
+ },
+ "rows": [
+  {
+   "name": "Servo angle",
+   "slider": "fold_bottom",
+   "range": [
+    0,
+    107
+   ],
+   "start": 0,
+   "play": true,
+   "value": "{fold_bottom:0}°"
+  },
+  {
+   "name": "Cloth per wing",
+   "slider": "cloth",
+   "range": [
+    0,
+    "400 g"
+   ],
+   "start": "100 g",
+   "step": "10 g",
+   "shownAs": "mass",
+   "value": "{cloth as mass}"
+  },
+  {
+   "name": "Bottom wing peak",
+   "parts": [
+    "wing_b"
+   ],
+   "color": "orange",
+   "value": "{baseb * kmax as torque}",
+   "warn": "baseb * kmax - limit",
+   "note": "Now {baseb * k as torque} at this angle."
+  },
+  {
+   "name": "Side wings peak",
+   "parts": [
+    "wing_r",
+    "wing_l"
+   ],
+   "color": "blue",
+   "value": "{baser * kmax as torque}",
+   "warn": "baser * kmax - limit",
+   "note": "Now {baser * k as torque} at this angle."
+  },
+  {
+   "name": "Middle wing peak",
+   "parts": [
+    "wing_t"
+   ],
+   "color": "green",
+   "value": "{baset * kmax as torque}",
+   "warn": "baset * kmax - limit",
+   "note": "Now {baset * k as torque} at this angle."
+  }
+ ],
+ "charts": [
+  {
+   "name": "Servo load",
+   "shownAs": "torque",
+   "x": "fold_bottom",
+   "label": "Servo angle",
+   "lines": [
+    {
+     "name": "Bottom",
+     "y": "baseb * k"
+    },
+    {
+     "name": "Sides",
+     "y": "baser * k"
+    },
+    {
+     "name": "Middle",
+     "y": "baset * k"
+    },
+    {
+     "name": "Limit",
+     "y": "limit",
+     "dashed": true
+    }
+   ]
+  }
+ ]
+}

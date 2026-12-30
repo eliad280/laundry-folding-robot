@@ -1,0 +1,13 @@
+partdown 2
+part "IR sensor module" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2457e6"
+  bought
+  designation "MH-Sensor-Series IR module"
+  // rough: board and emitter block; pins and trimmer left out.
+  sketch pcb_plan on xy { r = rect(32, 14, center: [-9, 0]) }
+  pcb = extrude(pcb_plan, 1.6)
+  sketch head_plan on pcb.top { r = rect(10.2, 5.8) }
+  head = extrude(head_plan, 8.2)
+  frame seat = place(origin: [0, 0, 9.8], z: [0, 0, 1], x: [1, 0, 0])
+}

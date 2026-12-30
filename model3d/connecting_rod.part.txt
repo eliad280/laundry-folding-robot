@@ -1,0 +1,10 @@
+partdown 2
+part "Connecting rod" {
+  material "PETG"
+  color "#8c3df0"
+  made by print
+  // The repository STL, unchanged.
+  body = import("connecting_rod_fc76eb.stl", unit: "mm")
+  frame start = place(origin: [0, 0, 4], z: [0, 0, 1], x: [1, 0, 0])
+  frame end = place(origin: [26.9, 0, 4], z: [0, 0, 1], x: [1, 0, 0])
+}

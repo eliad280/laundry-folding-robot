@@ -1,0 +1,22 @@
+partdown 2
+part "MG996R servo" {
+  material "MG996R" (density: 0.0025 g/mm3)
+  color "#2f3b57"
+  bought
+  mass 55 g
+  // Body, lying on its side, output toward +Y.
+  sketch body_plan on xz { r = rect(40.3, 20, center: [0, 26.6]) }
+  body = extrude(body_plan, 15, down: true)
+  // The rest of the body passes back through the mount.
+  sketch back_plan on xz { r = rect(40.3, 20, center: [0, 26.6]) }
+  back = extrude(back_plan, 21.6)
+  // Mounting tabs rest on the front face of the wall.
+  sketch tab_plan on xz(-5) { plate = rect(53.6, 20, center: [0, 26.6])
+    holes = repeat(circle(d: 3.3), at: [[-24.75, 21.6], [-24.75, 31.6], [24.75, 21.6], [24.75, 31.6]])
+    outline = plate - holes }
+  tabs = extrude(tab_plan, 2.5, down: true)
+  // Output boss under the disc horn.
+  sketch boss_plan on xz(-15) { c = circle(d: 12, center: [10.35, 26.6]) }
+  boss = extrude(boss_plan, 2, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

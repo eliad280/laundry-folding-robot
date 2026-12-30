@@ -1,0 +1,11 @@
+partdown 2
+part "Hinge rail" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#c9995f"
+  made by saw
+  param len: length = 610 in 100..1000 "Rail length"
+  // 8 x 8 mm wooden strip that the wing tape sticks to; its top is level with the wings.
+  sketch plan on xy { r = rect(len, 8) }
+  body = extrude(plan, 8)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

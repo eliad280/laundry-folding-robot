@@ -1,0 +1,12 @@
+partdown 2
+part "Fixed surface" {
+  material "Foam board" (density: 0.000086 g/mm3)
+  made by cut
+  color "#4fae68"
+  sketch plan on xy { r = rect(300, 300) }
+  panel = extrude(plan, 8)
+  // rough: window for the IR sensor; its real position on the board is not recorded.
+  sketch window_plan on panel.top { r = rect(11, 7) }
+  window = cut(window_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

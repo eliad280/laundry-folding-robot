@@ -1,0 +1,12 @@
+partdown 2
+part "Horn extension" {
+  material "PETG"
+  color "#f2b705"
+  made by print
+  // The repository STL, unchanged.
+  body = import("horn_extension_0cceb2.stl", unit: "mm")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame tip = place(origin: [33.5, 0, 5], z: [0, 0, -1], x: [1, 0, 0])
+  frame bolt = place(origin: [33.5, 0, 9], z: [0, 0, -1], x: [1, 0, 0])
+  frame nut = place(origin: [33.5, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Disc horn" {
+  material "6061-T6"
+  color "#e8e8ee"
+  bought
+  designation "Round servo horn, 20.6 mm"
+  // Measured disc: 20.57 mm across, 2.28 mm thick.
+  sketch disc_plan on xy { c = circle(d: 20.57)
+    screws = repeat(circle(d: 2.2), at: [[0, 7], [0, -7]])
+    outline = c - screws }
+  disc = extrude(disc_plan, 2.28)
+  // Hub that passes through the centre hole of the extension.
+  sketch hub_plan on xy(2.28) { c = circle(d: 8.75) }
+  hub = extrude(hub_plan, 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

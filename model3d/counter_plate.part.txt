@@ -1,0 +1,9 @@
+partdown 2
+part "Counter plate" {
+  material "PETG"
+  color "#1fa896"
+  made by print
+  // The repository STL, unchanged.
+  body = import("counter_plate.stl", unit: "mm")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

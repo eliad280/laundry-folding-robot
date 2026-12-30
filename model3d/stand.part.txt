@@ -1,0 +1,9 @@
+partdown 2
+part "Board spacer" {
+  material "PETG"
+  color "#6b7385"
+  made by print
+  sketch plan on xy { r = rect(40, 16) }
+  body = extrude(plan, 6)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

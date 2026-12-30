@@ -1,0 +1,17 @@
+partdown 2
+part "Servo mount" {
+  material "PETG"
+  color "#f28c29"
+  made by print
+  // The repository STL, unchanged.
+  body = import("servo_mount.stl", unit: "mm")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame tab0 = place(origin: [-24.75, 7.5, 21.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame tab1 = place(origin: [-24.75, 7.5, 31.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame tab2 = place(origin: [24.75, 7.5, 21.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame tab3 = place(origin: [24.75, 7.5, 31.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut0 = place(origin: [-24.75, 0, 21.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut1 = place(origin: [-24.75, 0, 31.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut2 = place(origin: [24.75, 0, 21.6], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut3 = place(origin: [24.75, 0, 31.6], z: [0, -1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "M3 lock nut" {
+  material "304 stainless"
+  color "#8b93a7"
+  bought
+  designation "M3 lock nut"
+  sketch plan on xy { o = ngon(6, across: 5.5) - circle(d: 3.05) }
+  body = extrude(plan, 2.4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

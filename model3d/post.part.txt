@@ -1,0 +1,9 @@
+partdown 2
+part "Table post" {
+  material "Pine" (density: 0.0005 g/mm3)
+  color "#a77b4b"
+  made by saw
+  sketch plan on xy { r = rect(20, 20) }
+  body = extrude(plan, 40)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

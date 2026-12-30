@@ -1,0 +1,13 @@
+partdown 2
+part "M3 bolt" {
+  material "304 stainless"
+  color "#aeb4c4"
+  bought
+  param len: length = 14 in 8..20 "Length under head"
+  designation "ISO 7380 M3 x {len}"
+  sketch head_plan on xy { c = circle(d: 5.7) }
+  head = extrude(head_plan, 1.65, down: true)
+  sketch shank_plan on xy { c = circle(d: 3) }
+  shank = extrude(shank_plan, len)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

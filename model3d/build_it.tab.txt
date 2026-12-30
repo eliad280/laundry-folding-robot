@@ -1,0 +1,1028 @@
+{
+ "title": "Build it",
+ "about": "Step-by-step assembly, without wiring",
+ "show": "build",
+ "format": "2.127",
+ "buy": [
+  {
+   "name": "Plywood board, 10 mm",
+   "note": "104 x 104 cm",
+   "count": 1
+  },
+  {
+   "name": "Foam board 8 mm, 70 x 100 cm sheet",
+   "count": 2
+  },
+  {
+   "name": "Pine bar 20x20 mm",
+   "note": "80 cm: 4 posts and 14 supports, 40 mm each",
+   "count": 1
+  },
+  {
+   "name": "Wood strip 8x8 mm",
+   "note": "2.5 m: 61, 61, 92.4 and 30 cm",
+   "count": 1
+  },
+  {
+   "name": "Wood screws 3x12",
+   "count": 16
+  },
+  {
+   "name": "M2x5 screws for plastic",
+   "count": 8
+  },
+  {
+   "name": "Gaffer tape, 5 cm",
+   "count": 1
+  },
+  {
+   "name": "Solvent-free glue and double-sided tape",
+   "note": "Solvents melt the foam board"
+  }
+ ],
+ "tools": [
+  "2 mm hex key",
+  "5.5 mm wrench",
+  "Small Phillips screwdriver",
+  "Drill with a 3.3 mm bit",
+  "Craft knife and metal ruler",
+  "Saw"
+ ],
+ "making": [
+  {
+   "parts": [
+    "base_plate.part"
+   ],
+   "steps": [
+    {
+     "title": "Cut the base plate",
+     "note": "A 104 x 104 cm square. A store can cut it for you.",
+     "by": "saw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "post.part"
+   ],
+   "steps": [
+    {
+     "title": "Saw the posts and supports",
+     "note": "18 blocks, exactly 40 mm each.",
+     "by": "saw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "rail.part"
+   ],
+   "steps": [
+    {
+     "title": "Saw the hinge rails",
+     "note": "61, 61, 92.4 and 30 cm.",
+     "by": "saw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "wing_side.part",
+    "wing_bottom.part",
+    "wing_top.part"
+   ],
+   "steps": [
+    {
+     "title": "Cut the wings",
+     "note": "Sharp knife and ruler, several light passes.",
+     "by": "cut",
+     "with": "knife"
+    },
+    {
+     "title": "Drill the wings",
+     "note": "2 holes of 3.3 mm in each wing, as in the drawing.",
+     "by": "drill",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "fixed_surface.part"
+   ],
+   "steps": [
+    {
+     "title": "Cut the fixed surface",
+     "note": "30 x 30 cm, with an 11 x 7 mm window for the sensor.",
+     "by": "cut",
+     "with": "knife"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Mark the base plate",
+   "note": "Open the drawing and mark the mounts, posts and spacers.\nCheck twice before gluing.",
+   "mark": {
+    "parts": [
+     "mount_r",
+     "mount_l",
+     "mount_b",
+     "mount_t",
+     "post0",
+     "post1",
+     "post2",
+     "post3",
+     "stand0",
+     "stand1",
+     "sup_r0",
+     "sup_r1",
+     "sup_r2",
+     "sup_r3",
+     "sup_l0",
+     "sup_l1",
+     "sup_l2",
+     "sup_l3",
+     "sup_b0",
+     "sup_b1",
+     "sup_b2",
+     "sup_b3",
+     "sup_t0",
+     "sup_t1"
+    ],
+    "on": "base",
+    "from": "+z"
+   }
+  },
+  {
+   "title": "Set every servo to zero",
+   "note": "Before assembly: connect each servo and send it to angle 0.\nDo not turn the shaft by hand afterwards."
+  },
+  {
+   "title": "Middle servo unit",
+   "note": "Build this one first.\nOrder: mount on base (4 wood screws), servo through the opening, 4 M3x16 bolts and nuts, disc, horn extension (2 M2x5 screws and the centre screw).\nThe extension points at the wing, slightly downward.",
+   "moves": [
+    {
+     "add": "mount_t",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "servo_t",
+     "on": "mount_t",
+     "from": "+x"
+    },
+    {
+     "add": "tbolt0_t",
+     "on": "servo_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt1_t",
+     "on": "servo_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt2_t",
+     "on": "servo_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt3_t",
+     "on": "servo_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tnut0_t",
+     "on": "mount_t",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut1_t",
+     "on": "mount_t",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut2_t",
+     "on": "mount_t",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut3_t",
+     "on": "mount_t",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "disc_t",
+     "on": "servo_t",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "horn_t",
+     "on": "disc_t",
+     "from": "+x",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Right servo unit",
+   "note": "Same order as the first unit.",
+   "moves": [
+    {
+     "add": "mount_r",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "servo_r",
+     "on": "mount_r",
+     "from": "+y"
+    },
+    {
+     "add": "tbolt0_r",
+     "on": "servo_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt1_r",
+     "on": "servo_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt2_r",
+     "on": "servo_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt3_r",
+     "on": "servo_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tnut0_r",
+     "on": "mount_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut1_r",
+     "on": "mount_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut2_r",
+     "on": "mount_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut3_r",
+     "on": "mount_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "disc_r",
+     "on": "servo_r",
+     "from": "+y",
+     "by": "press"
+    },
+    {
+     "add": "horn_r",
+     "on": "disc_r",
+     "from": "+y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Left servo unit",
+   "note": "Same order. It is the same unit as the right one, turned 180 degrees.",
+   "moves": [
+    {
+     "add": "mount_l",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "servo_l",
+     "on": "mount_l",
+     "from": "-y"
+    },
+    {
+     "add": "tbolt0_l",
+     "on": "servo_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt1_l",
+     "on": "servo_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt2_l",
+     "on": "servo_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt3_l",
+     "on": "servo_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tnut0_l",
+     "on": "mount_l",
+     "from": "+y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut1_l",
+     "on": "mount_l",
+     "from": "+y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut2_l",
+     "on": "mount_l",
+     "from": "+y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut3_l",
+     "on": "mount_l",
+     "from": "+y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "disc_l",
+     "on": "servo_l",
+     "from": "-y",
+     "by": "press"
+    },
+    {
+     "add": "horn_l",
+     "on": "disc_l",
+     "from": "-y",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Bottom servo unit",
+   "note": "Same order.",
+   "moves": [
+    {
+     "add": "mount_b",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "servo_b",
+     "on": "mount_b",
+     "from": "+x"
+    },
+    {
+     "add": "tbolt0_b",
+     "on": "servo_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt1_b",
+     "on": "servo_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt2_b",
+     "on": "servo_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tbolt3_b",
+     "on": "servo_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tnut0_b",
+     "on": "mount_b",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut1_b",
+     "on": "mount_b",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut2_b",
+     "on": "mount_b",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "tnut3_b",
+     "on": "mount_b",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "disc_b",
+     "on": "servo_b",
+     "from": "+x",
+     "by": "press"
+    },
+    {
+     "add": "horn_b",
+     "on": "disc_b",
+     "from": "+x",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Glue the four posts",
+   "note": "Wood glue or hot glue. The posts carry the fixed surface.",
+   "up": "+z",
+   "moves": [
+    {
+     "add": "post0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "post1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "post2",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "post3",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the board spacers",
+   "note": "Two printed spacers, under the Arduino and the PCA9685.",
+   "moves": [
+    {
+     "add": "stand0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "stand1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Place the Arduino and the PCA",
+   "note": "Stick them on the spacers with double-sided tape. Wiring is done separately.",
+   "moves": [
+    {
+     "add": "uno",
+     "on": "stand0",
+     "from": "+z"
+    },
+    {
+     "add": "driver",
+     "on": "stand1",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the IR sensor",
+   "note": "Push the sensor head into the window from below until it is flush with the top face.",
+   "moves": [
+    {
+     "add": "ir",
+     "on": "fixed_top",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Glue the rail supports",
+   "note": "14 wooden blocks, 40 mm high, on the marks.\n4 for each side rail, 4 for the bottom rail, 2 for the middle one.",
+   "moves": [
+    {
+     "add": "sup_r0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_r1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_r2",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_r3",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_l0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_l1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_l2",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_l3",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_b0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_b1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_b2",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_b3",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_t0",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "sup_t1",
+     "on": "base",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the fixed surface",
+   "note": "Lay it on the four posts. Check that it is level, with its top 48 mm above the base.",
+   "moves": [
+    {
+     "add": "fixed_top",
+     "on": "post0",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the hinge rails",
+   "note": "2 rails of 61 cm, one of 92.4 and one of 30.\nRail tops are 48 mm above the base, level with the wing tops.",
+   "moves": [
+    {
+     "add": "rail_r",
+     "on": "sup_r0",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "rail_l",
+     "on": "sup_l0",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "rail_b",
+     "on": "sup_b0",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "rail_t",
+     "on": "sup_t0",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Fit the wing brackets",
+   "note": "Below: the wing bracket. Above: the counter plate.\n2 M3x16 bolts and nuts. Do not crush the foam board.",
+   "moves": [
+    {
+     "add": "bracket_r",
+     "on": "wing_r",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "counter_r",
+     "on": "wing_r",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "wbolt0_r",
+      "wbolt1_r"
+     ],
+     "on": "counter_r",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": [
+      "wnut0_r",
+      "wnut1_r"
+     ],
+     "on": "bracket_r",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "bracket_l",
+     "on": "wing_l",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "counter_l",
+     "on": "wing_l",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "wbolt0_l",
+      "wbolt1_l"
+     ],
+     "on": "counter_l",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": [
+      "wnut0_l",
+      "wnut1_l"
+     ],
+     "on": "bracket_l",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "bracket_b",
+     "on": "wing_b",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "counter_b",
+     "on": "wing_b",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "wbolt0_b",
+      "wbolt1_b"
+     ],
+     "on": "counter_b",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": [
+      "wnut0_b",
+      "wnut1_b"
+     ],
+     "on": "bracket_b",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "bracket_t",
+     "on": "wing_t",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "counter_t",
+     "on": "wing_t",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "wbolt0_t",
+      "wbolt1_t"
+     ],
+     "on": "counter_t",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": [
+      "wnut0_t",
+      "wnut1_t"
+     ],
+     "on": "bracket_t",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Fit a rod to each bracket",
+   "note": "Do this on the table, before the wing goes on the robot.\nM3x16 bolt: head on the servo side, nut on the outer side.\nTighten, then back off a quarter turn.",
+   "moves": [
+    {
+     "add": "rod_r",
+     "on": "bracket_r",
+     "from": "+y"
+    },
+    {
+     "add": "pbolt_r",
+     "on": "bracket_r",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "pnut_r",
+     "on": "rod_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "rod_l",
+     "on": "bracket_l",
+     "from": "-y"
+    },
+    {
+     "add": "pbolt_l",
+     "on": "bracket_l",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "pnut_l",
+     "on": "rod_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "rod_b",
+     "on": "bracket_b",
+     "from": "+x"
+    },
+    {
+     "add": "pbolt_b",
+     "on": "bracket_b",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "pnut_b",
+     "on": "rod_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "rod_t",
+     "on": "bracket_t",
+     "from": "+x"
+    },
+    {
+     "add": "pbolt_t",
+     "on": "bracket_t",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "pnut_t",
+     "on": "rod_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Join the wings to the extensions",
+   "note": "M3x16 bolt: head on the outer side, nut on the servo side.\nHold the nut with a wrench. The joint must turn freely.",
+   "moves": [
+    {
+     "add": "wing_r",
+     "on": "horn_r",
+     "from": "+z"
+    },
+    {
+     "add": "hbolt_r",
+     "on": "rod_r",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "hnut_r",
+     "on": "horn_r",
+     "from": "+x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "wing_l",
+     "on": "horn_l",
+     "from": "+z"
+    },
+    {
+     "add": "hbolt_l",
+     "on": "rod_l",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "hnut_l",
+     "on": "horn_l",
+     "from": "-x",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "wing_b",
+     "on": "horn_b",
+     "from": "+z"
+    },
+    {
+     "add": "hbolt_b",
+     "on": "rod_b",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "hnut_b",
+     "on": "horn_b",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "wing_t",
+     "on": "horn_t",
+     "from": "+z"
+    },
+    {
+     "add": "hbolt_t",
+     "on": "rod_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "hnut_t",
+     "on": "horn_t",
+     "from": "+x",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Tape the hinges",
+   "note": "5 cm gaffer tape, on top only: from each wing to the rail next to it.\nLeave a 1 mm gap between wing and rail.",
+   "show": [
+    "wing_r",
+    "wing_l",
+    "wing_b",
+    "wing_t",
+    "rail_r",
+    "rail_l",
+    "rail_b",
+    "rail_t"
+   ]
+  },
+  {
+   "title": "Test the motion",
+   "note": "Move one wing at a time, slowly. Nothing should touch or jam.\nIf a servo hums and does not move, cut the power at once.",
+   "show": [
+    "wing_r",
+    "wing_l",
+    "wing_b",
+    "wing_t"
+   ]
+  }
+ ]
+}
