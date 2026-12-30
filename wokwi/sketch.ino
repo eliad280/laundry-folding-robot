@@ -25,8 +25,10 @@ const int PIN_BUTTON  = 2;     // manual start (to GND, INPUT_PULLUP)
 
 // ---------- Tuning (calibrate on the real robot) ----------
 const int  HOME_ANGLE        = 0;     // wing flat
-const int  FOLD_ANGLE        = 110;   // servo angle at full fold (MG996R really gives ~120 deg; calibrate on the robot)
-const int  STEP_DELAY_MS     = 15;    // smaller = faster wing (don't shove the shirt)
+const int  FOLD_ANGLE        = 107;   // servo angle at full fold (calibrate on the robot)
+const int  FOLD_STEP_DELAY_MS   = 3;    // ms per degree going up: fast, so the shirt does not slide off
+const int  RETURN_STEP_DELAY_MS = 15;   // ms per degree going down: gentle
+const unsigned long FOLD_HOLD_MS = 200; // lets the wing reach the top before returning
 const int  DETECT_CM         = 15;    // shirt present if distance < this
 const unsigned long DETECT_HOLD_MS = 1000;   // must be detected this long
 const unsigned long COUNTDOWN_MS   = 3000;   // safety delay before moving
@@ -53,13 +55,13 @@ void writeAngle(int ch, int angle) {
 }
 
 // Smooth move so the wing doesn't slam the fabric
-void moveWing(int ch, int target) {
+void moveWing(int ch, int target, int stepDelay) {
   int a = curAngle[ch];
   int dir = (target > a) ? 1 : -1;
   while (a != target) {
     a += dir;
     writeAngle(ch, a);
-    delay(STEP_DELAY_MS);
+    delay(stepDelay);
   }
 }
 
@@ -125,35 +127,39 @@ void loop() {
       break;
 
     case FOLD_RIGHT:
-      moveWing(0, FOLD_ANGLE);
-      moveWing(0, HOME_ANGLE);
+      moveWing(0, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      delay(FOLD_HOLD_MS);
+      moveWing(0, HOME_ANGLE, RETURN_STEP_DELAY_MS);
       delay(PAUSE_MS);
       setState(FOLD_LEFT);
       break;
 
     case FOLD_LEFT:
-      moveWing(1, FOLD_ANGLE);
-      moveWing(1, HOME_ANGLE);
+      moveWing(1, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      delay(FOLD_HOLD_MS);
+      moveWing(1, HOME_ANGLE, RETURN_STEP_DELAY_MS);
       delay(PAUSE_MS);
       setState(FOLD_BOTTOM);
       break;
 
     case FOLD_BOTTOM:
-      moveWing(2, FOLD_ANGLE);
-      moveWing(2, HOME_ANGLE);
+      moveWing(2, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      delay(FOLD_HOLD_MS);
+      moveWing(2, HOME_ANGLE, RETURN_STEP_DELAY_MS);
       delay(PAUSE_MS);
       setState(FOLD_TOP);
       break;
 
     case FOLD_TOP:
-      moveWing(3, FOLD_ANGLE);
-      moveWing(3, HOME_ANGLE);
+      moveWing(3, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      delay(FOLD_HOLD_MS);
+      moveWing(3, HOME_ANGLE, RETURN_STEP_DELAY_MS);
       delay(PAUSE_MS);
       setState(RESET);
       break;
 
     case RESET:
-      for (int i = 0; i < NUM_WINGS; i++) moveWing(i, HOME_ANGLE);
+      for (int i = 0; i < NUM_WINGS; i++) moveWing(i, HOME_ANGLE, RETURN_STEP_DELAY_MS);
       // wait until the shirt is removed before accepting a new one
       if (readDistanceCm() >= DETECT_CM) {
         Serial.println("Done. Ready for next item.");
