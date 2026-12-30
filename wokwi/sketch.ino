@@ -26,8 +26,8 @@ const int PIN_BUTTON  = 2;     // manual start (to GND, INPUT_PULLUP)
 // ---------- Tuning (calibrate on the real robot) ----------
 const int  HOME_ANGLE        = 0;     // wing flat
 const int  FOLD_ANGLE        = 107;   // servo angle at full fold (calibrate on the robot)
-const int  FOLD_STEP_DELAY_MS   = 3;    // ms per degree going up: fast, so the shirt does not slide off
-const int  RETURN_STEP_DELAY_MS = 15;   // ms per degree going down: gentle
+const unsigned long FOLD_MS   = 350;    // time for the fast way up
+const unsigned long RETURN_MS = 1800;   // time for the gentle way down
 const unsigned long FOLD_HOLD_MS = 200; // lets the wing reach the top before returning
 const int  DETECT_CM         = 15;    // shirt present if distance < this
 const unsigned long DETECT_HOLD_MS = 1000;   // must be detected this long
@@ -39,34 +39,36 @@ State state = IDLE;
 unsigned long stateStart = 0;
 unsigned long detectStart = 0;
 const int NUM_WINGS = 4;
-int curAngle[NUM_WINGS] = {HOME_ANGLE, HOME_ANGLE, HOME_ANGLE, HOME_ANGLE};   // 0=R 1=L 2=B 3=T
+float curAngle[NUM_WINGS] = {HOME_ANGLE, HOME_ANGLE, HOME_ANGLE, HOME_ANGLE};   // 0=R 1=L 2=B 3=T
 
 // Servo direction per channel (0=R 1=L 2=B 3=T). true = the servo turns the other way.
 const bool SERVO_REVERSED[NUM_WINGS] = {true, true, true, true};
 const int  REVERSED_HOME = 170;   // servo position of a flat wing when reversed (kept off the end stop)
 
 // ---------- Low level ----------
-void writeAngle(int ch, int angle) {
-  int out = SERVO_REVERSED[ch] ? REVERSED_HOME - angle : angle;
+void writeAngle(int ch, float angle) {
+  float out = SERVO_REVERSED[ch] ? REVERSED_HOME - angle : angle;
 #if USE_PCA9685
-  pwm.setPWM(ch, 0, map(out, 0, 180, SERVO_MIN, SERVO_MAX));
+  pwm.setPWM(ch, 0, (int)(SERVO_MIN + out * (SERVO_MAX - SERVO_MIN) / 180.0 + 0.5));
 #else
-  if (ch == 0) servoRight.write(out);
-  else if (ch == 1) servoLeft.write(out);
-  else if (ch == 2) servoBottom.write(out);
-  else servoTop.write(out);
+  if (ch == 0) servoRight.write((int)(out + 0.5));
+  else if (ch == 1) servoLeft.write((int)(out + 0.5));
+  else if (ch == 2) servoBottom.write((int)(out + 0.5));
+  else servoTop.write((int)(out + 0.5));
 #endif
   curAngle[ch] = angle;
 }
 
-// Smooth move so the wing doesn't slam the fabric
-void moveWing(int ch, int target, int stepDelay) {
-  int a = curAngle[ch];
-  int dir = (target > a) ? 1 : -1;
-  while (a != target) {
-    a += dir;
-    writeAngle(ch, a);
-    delay(stepDelay);
+// Smooth move: a new position every 20 ms (one servo pulse), easing in and out
+void moveWing(int ch, int target, unsigned long durationMs) {
+  float start = curAngle[ch];
+  unsigned long t0 = millis();
+  float p = 0;
+  while (p < 1) {
+    p = (millis() - t0) / (float)durationMs;
+    if (p > 1) p = 1;
+    writeAngle(ch, start + (target - start) * p * p * (3 - 2 * p));
+    delay(20);
   }
 }
 
@@ -89,6 +91,7 @@ void setState(State s) {
 // ---------- Arduino ----------
 void setup() {
   Serial.begin(9600);
+  Serial.println("Sketch version 3: reversed servos, smooth motion");
   pinMode(PIN_TRIG, OUTPUT);
   pinMode(PIN_ECHO, INPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
@@ -132,39 +135,39 @@ void loop() {
       break;
 
     case FOLD_RIGHT:
-      moveWing(0, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      moveWing(0, FOLD_ANGLE, FOLD_MS);
       delay(FOLD_HOLD_MS);
-      moveWing(0, HOME_ANGLE, RETURN_STEP_DELAY_MS);
+      moveWing(0, HOME_ANGLE, RETURN_MS);
       delay(PAUSE_MS);
       setState(FOLD_LEFT);
       break;
 
     case FOLD_LEFT:
-      moveWing(1, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      moveWing(1, FOLD_ANGLE, FOLD_MS);
       delay(FOLD_HOLD_MS);
-      moveWing(1, HOME_ANGLE, RETURN_STEP_DELAY_MS);
+      moveWing(1, HOME_ANGLE, RETURN_MS);
       delay(PAUSE_MS);
       setState(FOLD_BOTTOM);
       break;
 
     case FOLD_BOTTOM:
-      moveWing(2, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      moveWing(2, FOLD_ANGLE, FOLD_MS);
       delay(FOLD_HOLD_MS);
-      moveWing(2, HOME_ANGLE, RETURN_STEP_DELAY_MS);
+      moveWing(2, HOME_ANGLE, RETURN_MS);
       delay(PAUSE_MS);
       setState(FOLD_TOP);
       break;
 
     case FOLD_TOP:
-      moveWing(3, FOLD_ANGLE, FOLD_STEP_DELAY_MS);
+      moveWing(3, FOLD_ANGLE, FOLD_MS);
       delay(FOLD_HOLD_MS);
-      moveWing(3, HOME_ANGLE, RETURN_STEP_DELAY_MS);
+      moveWing(3, HOME_ANGLE, RETURN_MS);
       delay(PAUSE_MS);
       setState(RESET);
       break;
 
     case RESET:
-      for (int i = 0; i < NUM_WINGS; i++) moveWing(i, HOME_ANGLE, RETURN_STEP_DELAY_MS);
+      for (int i = 0; i < NUM_WINGS; i++) moveWing(i, HOME_ANGLE, RETURN_MS);
       // wait until the shirt is removed before accepting a new one
       if (readDistanceCm() >= DETECT_CM) {
         Serial.println("Done. Ready for next item.");

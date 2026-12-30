@@ -83,8 +83,8 @@ The values at the top of the sketch are only a starting point:
 | Constant | Meaning |
 |---|---|
 | `FOLD_ANGLE` | Servo angle at full fold. This is the servo angle, not the wing angle. With the linkage it is likely well below 170°, so find it by trial |
-| `FOLD_STEP_DELAY_MS` | Wing speed going up, in ms per degree. Smaller = faster |
-| `RETURN_STEP_DELAY_MS` | Wing speed going down. Kept slow so the wing does not slam |
+| `FOLD_MS` | Time for the wing to go up, in ms. Smaller = faster |
+| `RETURN_MS` | Time for the wing to come down. Kept long so the wing does not slam |
 | `FOLD_HOLD_MS` | Pause at the top before the wing returns |
 | `DETECT_CM` | Shirt detection distance |
 | `SERVO_MIN` / `SERVO_MAX` | PCA9685 pulse range, roughly 500–2500µs |
