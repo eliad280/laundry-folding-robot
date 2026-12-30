@@ -15,3 +15,7 @@ View it online: https://claude.ai/artifact/8CZtf8x84FfDmbDdZueeGT
 
 The files are not opened by GitHub or a slicer directly. For printing use the STL files in `cad/`.
 The assembly steps here are an English translation of the ones shown online.
+
+## Offline viewer
+
+`visualization/robot_full.html` shows the whole robot without Claude. Download it and open it in a browser. You can rotate and zoom, move each wing, play the folding sequence and go through the assembly steps. It is a snapshot and does not update when the model changes.
